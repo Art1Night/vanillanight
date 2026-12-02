@@ -6,9 +6,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
+import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -20,11 +24,16 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
@@ -35,6 +44,8 @@ public final class VanillaNightDonate extends JavaPlugin {
     private static final String API_URL = "https://donatex.gg/api/v1/donations?skip=0&take=25";
     private static final Pattern EXPLICIT_NICK = Pattern.compile("(?:ник|nick)\\s*[:=]?\\s*([A-Za-z0-9_]{3,16})", Pattern.CASE_INSENSITIVE);
     private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_]{3,16}");
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     private static final Set<String> BLOCKED = Set.of(
             "sponsor", "unban", "разбан", "разблок", "спонсор", "спонсорку", "на", "мне", "ник", "nick"
     );
@@ -53,6 +64,11 @@ public final class VanillaNightDonate extends JavaPlugin {
     private String sponsorCommand;
     private String unbanCommand;
     private String discordWebhook;
+    private boolean notifyEnabled;
+    private boolean notifyInDryRun;
+    private String notifySound;
+    private Sound notifySoundValue;
+    private List<String> notifyLines = new ArrayList<>();
 
     private State state = new State();
     private File stateFile;
@@ -95,6 +111,11 @@ public final class VanillaNightDonate extends JavaPlugin {
         this.sponsorCommand = getConfig().getString("sponsor-command", "lp user %nick% parent addtemp sponsor %days%d");
         this.unbanCommand = getConfig().getString("unban-command", "pardon %nick%");
         this.discordWebhook = getConfig().getString("discord-webhook", "").trim();
+        this.notifyEnabled = getConfig().getBoolean("notify.enabled", true);
+        this.notifyInDryRun = getConfig().getBoolean("notify.in-dry-run", false);
+        this.notifySound = getConfig().getString("notify.sound", "ENTITY_PLAYER_LEVELUP").trim();
+        this.notifySoundValue = parseSound(this.notifySound);
+        this.notifyLines = getConfig().getStringList("notify.lines");
     }
 
     private void pollSafe() {
@@ -185,17 +206,67 @@ public final class VanillaNightDonate extends JavaPlugin {
                 ? unbanCommand.replace("%nick%", nick)
                 : sponsorCommand.replace("%nick%", nick).replace("%days%", String.valueOf(days));
 
+        Runnable announce = () -> notifyPurchase(service, nick, days, amount, username);
+
         if (dryRun) {
             getLogger().info("[dry-run] " + command);
+            if (notifyInDryRun) Bukkit.getScheduler().runTask(this, announce);
         } else {
             Bukkit.getScheduler().runTask(this, () -> {
                 boolean ok = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
                 getLogger().info("Выдача " + (ok ? "выполнена" : "с ошибкой") + ": " + command);
+                announce.run();
             });
         }
 
         notifyDiscord("Выдано: " + service + " для " + nick + " (" + amount + " ₽, донат от " + username + ")"
                 + (dryRun ? " [dry-run]" : ""));
+    }
+
+    private void notifyPurchase(String service, String nick, int days, double amount, String username) {
+        if (!notifyEnabled || notifyLines == null || notifyLines.isEmpty()) return;
+
+        String serviceLabel = service.equals("unban") ? "разбан" : "спонсорка";
+        String duration = service.equals("unban") ? "разово" : days + " дн.";
+        double[] tps = Bukkit.getTPS();
+
+        Map<String, String> ph = new HashMap<>();
+        ph.put("%nick%", nick);
+        ph.put("%days%", String.valueOf(days));
+        ph.put("%duration%", duration);
+        ph.put("%amount%", String.format(Locale.ROOT, "%.0f", amount));
+        ph.put("%service%", serviceLabel);
+        ph.put("%username%", username == null ? "" : username);
+        ph.put("%date%", LocalDate.now().format(DATE_FORMAT));
+        ph.put("%time%", LocalTime.now().format(TIME_FORMAT));
+        ph.put("%tps%", String.format(Locale.ROOT, "%.1f", tps.length > 0 ? tps[0] : 20.0));
+        ph.put("%online%", String.valueOf(Bukkit.getOnlinePlayers().size()));
+
+        Component message = Component.empty();
+        for (String line : notifyLines) {
+            String replaced = line;
+            for (Map.Entry<String, String> e : ph.entrySet()) {
+                replaced = replaced.replace(e.getKey(), e.getValue());
+            }
+            message = message.append(MiniMessage.miniMessage().deserialize(replaced)).append(Component.newline());
+        }
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.sendMessage(message);
+            if (notifySoundValue != null) {
+                player.playSound(player.getLocation(), notifySoundValue, 1.0f, 1.0f);
+            }
+        }
+        Bukkit.getConsoleSender().sendMessage(message);
+    }
+
+    private static Sound parseSound(String name) {
+        if (name == null || name.isBlank()) return null;
+        try {
+            return Sound.valueOf(name.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
     }
 
     private String detectService(String message, double amount) {
