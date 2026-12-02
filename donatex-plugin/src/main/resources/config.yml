@@ -23,3 +23,17 @@ unban-command: "pardon %nick%"
 
 # Необязательный вебхук Discord для уведомлений
 discord-webhook: ""
+
+# Уведомление в игре о покупке
+# %nick%, %days%, %duration%, %amount%, %service%, %username%, %date%, %time%, %tps%, %online%
+notify:
+  enabled: true
+  in-dry-run: false
+  sound: "ENTITY_PLAYER_LEVELUP"
+  lines:
+    - "<#3dffa0>✿</#3dffa0> <#00d4d4>ᴅᴀᴛᴀ</#00d4d4> <#ffffff>%date%</#ffffff> <#00d4d4>ʙᴘеᴍя</#00d4d4> <#ffffff>%time%</#ffffff> <#3dffa0>✿</#3dffa0>"
+    - "<#3dffa0>✿</#3dffa0> <#00d4d4>ᴛᴘs</#00d4d4> <#ffffff>%tps%</#ffffff> <#00d4d4>ᴏʜлᴀйʜ</#00d4d4> <#ffffff>%online%</#ffffff> <#3dffa0>✿</#3dffa0>"
+    - "<gradient:#00d4d4:#3dffa0>✿ ❖ ─────────── ❖ ✿</gradient>"
+    - "<#3dffa0>✿</#3dffa0> <#00d4d4>%service%</#00d4d4> <#ffffff>%nick%</#ffffff> <#00d4d4>·</#00d4d4> <#ffffff>%duration%</#ffffff> <#3dffa0>✿</#3dffa0>"
+    - "<gradient:#00d4d4:#3dffa0>✿ ❖ ─────────── ❖ ✿</gradient>"
+
