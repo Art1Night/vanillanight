@@ -53,7 +53,22 @@ min-unban: 400
 sponsor-command: "lp user %nick% parent addtemp sponsor %days%d"
 unban-command: "pardon %nick%"
 discord-webhook: ""
+notify:
+  enabled: true
+  in-dry-run: false
+  sound: "ENTITY_PLAYER_LEVELUP"
+  lines:
+    - "<#3dffa0>✿</#3dffa0> <#00d4d4>ᴅᴀᴛᴀ</#00d4d4> <#ffffff>%date%</#ffffff> <#00d4d4>ʙᴘеᴍя</#00d4d4> <#ffffff>%time%</#ffffff> <#3dffa0>✿</#3dffa0>"
+    - "<#3dffa0>✿</#3dffa0> <#00d4d4>ᴛᴘs</#00d4d4> <#ffffff>%tps%</#ffffff> <#00d4d4>ᴏʜлᴀйʜ</#00d4d4> <#ffffff>%online%</#ffffff> <#3dffa0>✿</#3dffa0>"
+    - "<gradient:#00d4d4:#3dffa0>✿ ❖ ─────────── ❖ ✿</gradient>"
+    - "<#3dffa0>✿</#3dffa0> <#00d4d4>%service%</#00d4d4> <#ffffff>%nick%</#ffffff> <#00d4d4>·</#00d4d4> <#ffffff>%duration%</#ffffff> <#3dffa0>✿</#3dffa0>"
+    - "<gradient:#00d4d4:#3dffa0>✿ ❖ ─────────── ❖ ✿</gradient>"
 ```
+
+- `notify.lines` — сообщения в чат и консоль в формате MiniMessage.
+- `%nick%`, `%days%`, `%duration%`, `%amount%`, `%service%`, `%username%`, `%date%`, `%time%`, `%tps%`, `%online%` — подстановки.
+- `notify.in-dry-run: true` — показать уведомление даже в dry-run.
+- `notify.sound` — звук игрокам, можно оставить пустым.
 
 - `sponsor-days` — сколько дней за 250 ₽.
 - `%nick%` и `%days%` подставляются в команду.
