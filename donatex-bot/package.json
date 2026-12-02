@@ -1,0 +1,13 @@
+{
+  "name": "vanillanight-donatex",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node bot.cjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "rcon-client": "^4.2.5"
+  }
+}
