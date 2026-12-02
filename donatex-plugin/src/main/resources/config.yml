@@ -1,0 +1,25 @@
+# Токен из настроек стримера DonateX
+donatex-token: ""
+
+# Как часто опрашивать API, секунды (минимум 5)
+poll-seconds: 15
+
+# true — только писать команды в лог, ничего не выдавать
+dry-run: true
+
+# Обрабатывать тестовые донаты
+allow-test: false
+
+# Сколько дней спонсорки за один платёж 250 ₽
+sponsor-days: 30
+
+# Минимальные суммы
+min-sponsor: 250
+min-unban: 400
+
+# Команды выдачи. %nick% — ник, %days% — количество дней
+sponsor-command: "lp user %nick% parent addtemp sponsor %days%d"
+unban-command: "pardon %nick%"
+
+# Необязательный вебхук Discord для уведомлений
+discord-webhook: ""
