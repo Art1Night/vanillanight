@@ -109,10 +109,11 @@
     <div class="card pay-card qr-panel" id="qrPanel">
       <div class="qr-empty" id="qrEmpty">Здесь появится QR-код для оплаты через СБП. Не закрывайте страницу до подтверждения платежа.</div>
       <div id="qrBody" hidden>
-        <h2>Отсканируйте QR</h2>
+        <h2 id="qrTitle">Отсканируйте QR</h2>
         <img id="qrImage" alt="QR-код для оплаты через СБП">
+        <div id="widget" hidden></div>
         <p class="qr-status" id="qrStatus">Ожидаем оплату…</p>
-        <p class="qr-note">Откройте приложение банка, выберите «Оплата по QR» и отсканируйте код. После оплаты привилегия выдаётся автоматически.</p>
+        <p class="qr-note" id="qrNote">Откройте приложение банка, выберите «Оплата по QR» и отсканируйте код. После оплаты привилегия выдаётся автоматически.</p>
       </div>
     </div>
   </div>
@@ -136,10 +137,14 @@
   const qrEmpty = $("#qrEmpty");
   const qrBody = $("#qrBody");
   const qrImage = $("#qrImage");
+  const qrTitle = $("#qrTitle");
+  const qrNote = $("#qrNote");
+  const widgetEl = $("#widget");
   const qrStatus = $("#qrStatus");
 
   let pollTimer = null;
   let currentId = null;
+  let widgetInstance = null;
 
   const params = new URLSearchParams(location.search);
   const preset = params.get("service");
@@ -157,12 +162,47 @@
     pollTimer = null;
   }
 
-  function showQr(data) {
+  function loadWidget() {
+    return new Promise((resolve, reject) => {
+      if (window.YooMoneyCheckoutWidget) return resolve();
+      const s = document.createElement("script");
+      s.src = "https://yookassa.ru/checkout-widget/v1/checkout-widget.js";
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  async function showPayment(data) {
     currentId = data.id;
     qrEmpty.hidden = true;
     qrBody.hidden = false;
-    qrImage.src = data.qrImage;
     qrStatus.textContent = "Ожидаем оплату…";
+
+    if (data.mode === "embedded") {
+      qrTitle.textContent = "Оплата картой";
+      qrImage.hidden = true;
+      qrNote.textContent = "Оплата проходит в защищённом виджете ЮKassa прямо на сайте, без перехода на сторонний сайт.";
+      widgetEl.hidden = false;
+      widgetEl.innerHTML = "";
+      await loadWidget();
+      if (widgetInstance) {
+        try { widgetInstance.destroy(); } catch (e) {}
+      }
+      widgetInstance = new window.YooMoneyCheckoutWidget({
+        confirmation_token: data.confirmationToken,
+        return_url: location.href,
+        error_callback: (err) => console.error("widget", err),
+      });
+      widgetInstance.render("widget");
+    } else {
+      qrTitle.textContent = "Отсканируйте QR";
+      qrNote.textContent = "Откройте приложение банка, выберите «Оплата по QR» и отсканируйте код. После оплаты привилегия выдаётся автоматически.";
+      widgetEl.hidden = true;
+      qrImage.hidden = false;
+      qrImage.src = data.qrImage;
+    }
+
     qrPanel.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
@@ -214,8 +254,8 @@
       });
       const data = await r.json();
       if (!r.ok || !data.ok) throw new Error(data.error || "payment_error");
-      showQr(data);
-      setMsg("Оплатите по QR-коду справа.");
+      await showPayment(data);
+      setMsg("Перейдите к оплате в блоке справа.");
       payBtn.disabled = false;
       pollTimer = setInterval(poll, 2500);
     } catch (e) {
