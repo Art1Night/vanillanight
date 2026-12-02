@@ -7,6 +7,7 @@ import QRCode from "qrcode";
 import { Rcon } from "rcon-client";
 
 const PORT = Number(process.env.PORT || 8787);
+const HOST = process.env.HOST || "0.0.0.0";
 const SHOP_ID = process.env.YOOKASSA_SHOP_ID || "";
 const SECRET_KEY = process.env.YOOKASSA_SECRET_KEY || "";
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || "https://art1night.fun,https://www.art1night.fun,http://127.0.0.1:4173")
@@ -349,8 +350,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, "127.0.0.1", () => {
-  log("VanillaNight pay server on http://127.0.0.1:" + PORT);
+server.listen(PORT, HOST, () => {
+  log("VanillaNight pay server on http://" + HOST + ":" + PORT);
   log("mock:", MOCK, "| dryRun:", DRY_RUN);
   if (!MOCK && (!SHOP_ID || !SECRET_KEY)) log("WARNING: YOOKASSA_SHOP_ID / SECRET_KEY not set");
 });
