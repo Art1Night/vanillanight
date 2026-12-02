@@ -1,0 +1,5 @@
+.git
+node_modules
+pay-server/node_modules
+pay-server/.env
+pay-server/orders.json
