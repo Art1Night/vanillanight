@@ -1,0 +1,15 @@
+name: VanillaNightDonate
+version: 1.0.0
+main: fun.art1night.vndonate.VanillaNightDonate
+api-version: '1.21'
+description: Автовыдача донатов DonateX
+author: Art1Night
+commands:
+  vndonate:
+    description: Управление DonateX-ботом
+    usage: /vndonate reload|status
+    permission: vndonate.admin
+permissions:
+  vndonate.admin:
+    description: Доступ к управлению DonateX-ботом
+    default: op
