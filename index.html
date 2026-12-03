@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="winter">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,6 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="winter.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -49,6 +50,7 @@
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
+<canvas id="snow" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Перейти к содержанию</a>
 
 <header class="site-head">
@@ -86,7 +88,7 @@
     <div class="hero">
       <canvas id="hero-stars" class="hero__stars" aria-hidden="true"></canvas>
       <div class="hero__copy">
-        <span class="eyebrow">✦ Сезон 4 · <span id="seasonDay">37 дней с вайпа</span></span>
+        <span class="eyebrow">❄ Сезон 4 · <span id="seasonDay">37 дней с вайпа</span></span>
         <h1>Мир, который<br><em>построишь ты</em></h1>
         <div class="cta-row">
           <a class="btn btn--primary" href="https://discord.gg/eUhHUwq5Gh" target="_blank" rel="noopener">Подать заявку</a>
@@ -128,6 +130,12 @@
         </dl>
       </aside>
     </div>
+
+    <a class="winter-strip" href="updates.html">
+      <span class="winter-strip__tag">❄ Зимнее обновление</span>
+      <span class="winter-strip__text">Снег, автовыдача донатов и реферальные коды — в журнале изменений</span>
+      <span class="winter-strip__arrow">Тех. лог →</span>
+    </a>
 
     <section class="block">
       <header class="section-head">
@@ -560,6 +568,7 @@
       <a href="https://donatex.gg/donate/Art1Night" target="_blank" rel="noopener">Донат</a>
       <a href="#rules" data-tab="rules">Правила</a>
       <a href="#faq" data-tab="faq">FAQ</a>
+      <a href="updates.html">Обновления</a>
     </nav>
     <div class="foot-bottom">
       <p class="foot-fine">Не связан с Mojang Studios и Microsoft. © 2026 VanillaNight</p>
@@ -570,6 +579,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="winter.js?v=1"></script>
 <script src="app.js?v=6"></script>
 </body>
 </html>
