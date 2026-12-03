@@ -24,6 +24,16 @@ unban-command: "pardon %nick%"
 # Необязательный вебхук Discord для уведомлений
 discord-webhook: ""
 
+# Реферальные коды стримеров
+referral:
+  enabled: true
+  # Бонусные дни покупателю за первую покупку по коду
+  bonus-days: 3
+  # Процент стримеру по умолчанию
+  default-percent: 10.0
+  # Не давать бонус, если донат с того же DonateX-ника, что и владелец кода
+  block-self-referral: true
+
 # Уведомление в игре о покупке
 # %nick%, %days%, %duration%, %amount%, %service%, %username%, %date%, %time%, %tps%, %online%
 notify:
