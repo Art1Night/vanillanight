@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Реферальный код — VanillaNight</title>
+<meta name="description" content="Как поддержать стримера и получить бонусные дни спонсорки на VanillaNight.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=11">
+<style>
+  .ref-page { width: min(760px, 100% - 40px); margin: 0 auto; padding: 34px 0 80px; }
+  .ref-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .ref-back { font-size: 13px; color: var(--muted); text-decoration: none; }
+  .ref-back:hover { color: var(--ink); }
+  .ref-page h1 { font-size: clamp(28px, 4vw, 40px); margin: 24px 0 8px; }
+  .ref-page p, .ref-page li { color: var(--muted); font-size: 15px; line-height: 1.7; }
+  .ref-page p { margin: 0 0 12px; }
+  .ref-code { display: inline-block; margin: 6px 0 18px; padding: 10px 16px; border-radius: 10px; border: 1px solid rgba(61,255,160,.35); background: rgba(61,255,160,.08); color: #3dffa0; font: 600 20px var(--font); letter-spacing: .08em; }
+  .ref-box { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); margin: 14px 0 18px; }
+  .ref-box code { display: block; color: #fff; font-size: 16px; margin-top: 6px; word-break: break-word; }
+  .ref-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .ref-note { margin-top: 22px; font-size: 12.5px; color: var(--dim); line-height: 1.6; }
+  .ref-page a { color: var(--cyan); }
+</style>
+</head>
+<body>
+<div class="ref-page">
+  <header class="ref-top">
+    <a class="brand" href="/">
+      <img class="logo" src="img/logo.png" alt="" width="38" height="38">
+      <span class="brand__text">
+        <strong>VanillaNight</strong>
+        <small>рефералка</small>
+      </span>
+    </a>
+    <a class="ref-back" href="/#donate">← К донату</a>
+  </header>
+
+  <h1>Поддержать стримера</h1>
+  <p>Код стримера:</p>
+  <div class="ref-code" id="code">—</div>
+
+  <div class="ref-box">
+    <p>Вставь этот текст в сообщение доната:</p>
+    <code id="text">sponsor ТвойНик ref:—</code>
+  </div>
+
+  <ol>
+    <li>Скопируй текст и замени <strong>ТвойНик</strong> на свой игровой ник.</li>
+    <li>Открой DonateX и оплати спонсорку.</li>
+    <li>Вставь текст в поле сообщения доната — бот выдаст спонсорку и бонусные дни.</li>
+  </ol>
+
+  <div class="ref-actions">
+    <button class="btn btn--primary" id="copy" type="button">Скопировать текст</button>
+    <a class="btn btn--ghost" href="https://donatex.gg/donate/Art1Night" target="_blank" rel="noopener">Открыть DonateX ↗</a>
+  </div>
+
+  <p class="ref-note">Код привязан к стримеру. Если код не указан или не работает — напиши Art1Night в Discord. Спонсорка не влияет на модерацию и не даёт преимуществ в выживании.</p>
+</div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const code = (params.get("code") || "").trim().toUpperCase();
+  const codeEl = document.getElementById("code");
+  const textEl = document.getElementById("text");
+  const copyBtn = document.getElementById("copy");
+
+  if (code) {
+    codeEl.textContent = code;
+    textEl.textContent = "sponsor ТвойНик ref:" + code;
+  } else {
+    codeEl.textContent = "Код не указан";
+    textEl.textContent = "Открой ссылку с кодом стримера";
+    copyBtn.disabled = true;
+  }
+
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(textEl.textContent);
+      copyBtn.textContent = "Скопировано";
+      setTimeout(() => { copyBtn.textContent = "Скопировать текст"; }, 1800);
+    } catch {
+      textEl.focus();
+    }
+  });
+</script>
+</body>
+</html>
