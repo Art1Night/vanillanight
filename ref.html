@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="winter">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="winter.css">
 <style>
   .ref-page { width: min(760px, 100% - 40px); margin: 0 auto; padding: 34px 0 80px; }
   .ref-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
@@ -28,6 +29,7 @@
 </style>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
 <div class="ref-page">
   <header class="ref-top">
     <a class="brand" href="/">
@@ -89,5 +91,6 @@
     }
   });
 </script>
+<script src="winter.js?v=1"></script>
 </body>
 </html>
