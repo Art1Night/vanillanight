@@ -53,6 +53,11 @@ min-unban: 400
 sponsor-command: "lp user %nick% parent addtemp sponsor %days%d"
 unban-command: "pardon %nick%"
 discord-webhook: ""
+referral:
+  enabled: true
+  bonus-days: 3
+  default-percent: 10.0
+  block-self-referral: true
 notify:
   enabled: true
   in-dry-run: false
@@ -80,6 +85,41 @@ notify:
 - `/vndonate status` — состояние, последний донат, dry-run.
 
 Право: `vndonate.admin` (по умолчанию op).
+
+## Рефералка стримеров
+
+1. Админ создаёт код:
+
+```
+/ref create VOVA vova_11643 10
+```
+
+2. Зритель пишет в сообщении доната:
+
+```
+sponsor Nick ref:VOVA
+```
+
+3. Плагин:
+
+- даёт покупателю +3 дня к спонсорке (только за первую покупку);
+- считает стримеру 10% от суммы в `referrals.json`;
+- пишет использование кода.
+
+Команды:
+
+- `/ref` — свой код и заработок.
+- `/ref stats [код]` — статистика.
+- `/ref top` — топ по заработку.
+- `/ref create <код> <владелец> [процент]` — создать код.
+- `/ref remove <код>` — удалить.
+- `/ref percent <код> <процент>` — изменить процент.
+- `/ref payout <код> <сумма>` — отметить выплату.
+- `/ref list` — все коды.
+
+Скидку через DonateX сделать нельзя — вместо неё бонусные дни покупателю и процент стримеру.
+
+Самореферал блокируется, если DonateX-ник совпадает с владельцем кода.
 
 ## Важно
 
