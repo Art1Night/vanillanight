@@ -26,7 +26,8 @@ html.winter .brand__text small { color: #8fd8ff; }
 html.winter main,
 html.winter .site-foot,
 html.winter .log-page,
-html.winter .ref-page {
+html.winter .ref-page,
+html.winter .const-page {
   position: relative;
   z-index: 1;
 }
