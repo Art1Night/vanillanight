@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru" class="winter">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обновления — VanillaNight</title>
+<meta name="description" content="История изменений VanillaNight: зимнее обновление сайта, плагин DonateX, реферальные коды и правила.">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="canonical" href="https://art1night.fun/updates.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="winter.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="log-page">
+  <header class="log-top">
+    <a class="brand" href="/">
+      <img class="logo" src="img/logo.png" alt="" width="38" height="38">
+      <span class="brand__text">
+        <strong>VanillaNight</strong>
+        <small>обновления</small>
+      </span>
+    </a>
+    <a class="log-back" href="/">← На сайт</a>
+  </header>
+
+  <h1>Обновления</h1>
+  <p class="log-lead">Технический журнал проекта: что меняется на сайте, сервере и в правилах. Записи идут от новых к старым.</p>
+
+  <div class="log-console">
+    <div class="log-console__bar">
+      <i class="log-dot"></i><i class="log-dot"></i><i class="log-dot"></i>
+      <span>vn@vanillanight:~$ changelog --winter</span>
+    </div>
+
+    <div class="log-body">
+      <article class="log-entry">
+        <div class="log-meta">
+          <span class="log-tag">SITE</span>
+          <span class="log-version">v0.4.0</span>
+          <time datetime="2026-12-03">03.12.2026</time>
+        </div>
+        <h2>Зимнее обновление</h2>
+        <p>Сайт переведён на зимнее оформление и получил журнал изменений.</p>
+        <ul>
+          <li>снегопад на фоне, морозная палитра и зимние акценты в шапке;</li>
+          <li>блок «Зимнее обновление» на главной;</li>
+          <li>эта страница с историей изменений в формате тех. лога;</li>
+          <li>зимняя ссылка в подвале сайта.</li>
+        </ul>
+      </article>
+
+      <article class="log-entry">
+        <div class="log-meta">
+          <span class="log-tag log-tag--server">SERVER</span>
+          <span class="log-version">v1.1.0</span>
+          <time datetime="2026-12-03">03.12.2026</time>
+        </div>
+        <h2>Автовыдача и реферальные коды</h2>
+        <p>Донаты DonateX теперь обрабатываются плагином прямо на сервере.</p>
+        <ul>
+          <li>плагин <code>VanillaNightDonate</code> для Purpur/Paper 1.21.11;</li>
+          <li>автовыдача спонсорки и разбана по сообщению доната;</li>
+          <li>уведомление в чате в стиле таба;</li>
+          <li>реферальные коды стримеров: процент в ledger и бонусные дни покупателю;</li>
+          <li>команды <code>/ref</code>, <code>/ref stats</code>, <code>/ref top</code>.</li>
+        </ul>
+      </article>
+
+      <article class="log-entry">
+        <div class="log-meta">
+          <span class="log-tag log-tag--server">SERVER</span>
+          <span class="log-version">v1.0.0</span>
+          <time datetime="2026-12-02">02.12.2026</time>
+        </div>
+        <h2>DonateX вместо ручной выдачи</h2>
+        <p>Оплата остаётся на DonateX, а выдача услуги происходит автоматически после доната.</p>
+        <ul>
+          <li>в сообщении доната нужно указать <code>sponsor ник</code> или <code>unban ник</code>;</li>
+          <li>бот проверяет донат через API DonateX;</li>
+          <li>выдача через LuckPerms и <code>pardon</code>;</li>
+          <li>ручная выдача осталась как резервный вариант.</li>
+        </ul>
+      </article>
+
+      <article class="log-entry">
+        <div class="log-meta">
+          <span class="log-tag log-tag--rules">RULES</span>
+          <span class="log-version">v2.6</span>
+          <time datetime="2026-10-29">29.10.2026</time>
+        </div>
+        <h2>Правила: тестовая редакция</h2>
+        <p>Правила переписаны в компактный тестовый вариант.</p>
+        <ul>
+          <li>28 пунктов вместо длинного документа;</li>
+          <li>общественная территория — 200 блоков вокруг 0,0;</li>
+          <li>фермы в структурах общественные, спавнеры защищены;</li>
+          <li>отдельный пункт о блокировке без объяснения причин;</li>
+          <li>наказания перенесены в общие положения.</li>
+        </ul>
+      </article>
+
+      <article class="log-entry">
+        <div class="log-meta">
+          <span class="log-tag log-tag--season">SEASON</span>
+          <span class="log-version">v4</span>
+          <time datetime="2026-10-16">16.10.2026</time>
+        </div>
+        <h2>Старт четвёртого сезона</h2>
+        <p>Новая карта, чистый вайп и обновлённый спавн.</p>
+        <ul>
+          <li>сброс мира и построек;</li>
+          <li>новый сезонный спавн и дороги;</li>
+          <li>вайтлист по заявке в Discord;</li>
+          <li>сезонный счётчик дней на главной.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+
+  <p class="log-foot">// последнее обновление: 03.12.2026 · v0.4.0</p>
+</div>
+
+<script src="winter.js?v=1"></script>
+</body>
+</html>
