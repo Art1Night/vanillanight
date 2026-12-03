@@ -44,6 +44,7 @@ public final class VanillaNightDonate extends JavaPlugin {
     private static final String API_URL = "https://donatex.gg/api/v1/donations?skip=0&take=25";
     private static final Pattern EXPLICIT_NICK = Pattern.compile("(?:ник|nick)\\s*[:=]?\\s*([A-Za-z0-9_]{3,16})", Pattern.CASE_INSENSITIVE);
     private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_]{3,16}");
+    private static final Pattern REF_PATTERN = Pattern.compile("\\b(?:ref|code|promo|промокод|реф)\\b\\s*[:=]?\\s*([A-Za-z0-9_-]{2,24})", Pattern.CASE_INSENSITIVE);
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     private static final Set<String> BLOCKED = Set.of(
@@ -70,8 +71,15 @@ public final class VanillaNightDonate extends JavaPlugin {
     private Sound notifySoundValue;
     private List<String> notifyLines = new ArrayList<>();
 
+    private boolean referralEnabled;
+    private int referralBonusDays;
+    private double referralDefaultPercent;
+    private boolean blockSelfReferral;
+    private ReferralState referrals = new ReferralState();
+
     private State state = new State();
     private File stateFile;
+    private File referralsFile;
 
     @Override
     public void onEnable() {
@@ -80,6 +88,8 @@ public final class VanillaNightDonate extends JavaPlugin {
 
         stateFile = new File(getDataFolder(), "state.json");
         loadState();
+        referralsFile = new File(getDataFolder(), "referrals.json");
+        loadReferrals();
 
         http = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
@@ -98,6 +108,7 @@ public final class VanillaNightDonate extends JavaPlugin {
     @Override
     public void onDisable() {
         saveState();
+        saveReferrals();
     }
 
     private void loadSettings() {
@@ -116,6 +127,10 @@ public final class VanillaNightDonate extends JavaPlugin {
         this.notifySound = getConfig().getString("notify.sound", "ENTITY_PLAYER_LEVELUP").trim();
         this.notifySoundValue = parseSound(this.notifySound);
         this.notifyLines = getConfig().getStringList("notify.lines");
+        this.referralEnabled = getConfig().getBoolean("referral.enabled", true);
+        this.referralBonusDays = Math.max(0, getConfig().getInt("referral.bonus-days", 3));
+        this.referralDefaultPercent = Math.max(0, Math.min(100, getConfig().getDouble("referral.default-percent", 10.0)));
+        this.blockSelfReferral = getConfig().getBoolean("referral.block-self-referral", true);
     }
 
     private void pollSafe() {
@@ -140,8 +155,12 @@ public final class VanillaNightDonate extends JavaPlugin {
                 JsonObject d = el.getAsJsonObject();
                 String id = getString(d, "id");
                 if (!id.isEmpty()) state.processed.add(id);
+                double amount = d.has("amountInRub") ? d.get("amountInRub").getAsDouble()
+                        : d.has("amount") ? d.get("amount").getAsDouble() : 0;
+                markDonor(getString(d, "username"), amount, null, getString(d, "timestamp"), true);
             }
             saveState();
+            saveReferrals();
             getLogger().info("Точка отсчёта: старые донаты пропущены (" + donations.size() + ")");
             return;
         }
@@ -184,29 +203,60 @@ public final class VanillaNightDonate extends JavaPlugin {
 
         double amount = d.has("amountInRub") ? d.get("amountInRub").getAsDouble()
                 : d.has("amount") ? d.get("amount").getAsDouble() : 0;
-        String message = getString(d, "message");
+        String timestamp = getString(d, "timestamp");
+        String rawMessage = getString(d, "message");
         String username = getString(d, "username");
+        boolean firstPurchase = !referrals.donors.containsKey(username.toLowerCase(Locale.ROOT));
+
+        RefParse ref = parseRef(rawMessage);
+        String message = ref.cleaned;
 
         String service = detectService(message, amount);
         String nick = detectNick(message);
 
         getLogger().info("Донат " + username + ": " + amount + " ₽, сообщение=\"" + message
-                + "\" -> service=" + service + ", nick=" + nick);
+                + "\" ref=" + ref.code + " -> service=" + service + ", nick=" + nick);
 
         if (service == null || nick == null || amount < minSponsor) {
+            markDonor(username, amount, null, timestamp, firstPurchase);
+            saveReferrals();
             notifyDiscord("Донат " + amount + " ₽ от " + username + ": не удалось определить услугу или ник. Сообщение: " + message);
             return;
         }
 
-        int days = service.equals("sponsor")
+        ReferralCode code = null;
+        int bonusDays = 0;
+        double commission = 0;
+        if (referralEnabled && ref.code != null && !ref.code.isBlank()) {
+            code = referrals.codes.get(ref.code);
+            if (code == null) {
+                getLogger().warning("Неизвестный реферальный код: " + ref.code);
+            } else if (blockSelfReferral && code.owner.equalsIgnoreCase(username)) {
+                getLogger().warning("Самореферал заблокирован: " + username + " -> " + ref.code);
+                code = null;
+            } else {
+                if (service.equals("sponsor") && firstPurchase && referralBonusDays > 0) {
+                    bonusDays = referralBonusDays;
+                }
+                commission = round2(amount * code.percent / 100.0);
+                code.uses++;
+                code.earned = round2(code.earned + commission);
+                referrals.purchases.add(new Purchase(id, ref.code, username, nick, timestamp, amount, commission, bonusDays));
+                while (referrals.purchases.size() > 500) referrals.purchases.remove(0);
+            }
+        }
+
+        int baseDays = service.equals("sponsor")
                 ? Math.max(1, (int) (amount / minSponsor)) * sponsorDays
                 : 0;
+        int days = baseDays + bonusDays;
 
         String command = service.equals("unban")
                 ? unbanCommand.replace("%nick%", nick)
                 : sponsorCommand.replace("%nick%", nick).replace("%days%", String.valueOf(days));
 
-        Runnable announce = () -> notifyPurchase(service, nick, days, amount, username);
+        final int bonusForAnnounce = bonusDays;
+        Runnable announce = () -> notifyPurchase(service, nick, days, amount, username, ref.code, bonusForAnnounce);
 
         if (dryRun) {
             getLogger().info("[dry-run] " + command);
@@ -219,11 +269,16 @@ public final class VanillaNightDonate extends JavaPlugin {
             });
         }
 
+        markDonor(username, amount, ref.code, timestamp, firstPurchase);
+        saveReferrals();
+
         notifyDiscord("Выдано: " + service + " для " + nick + " (" + amount + " ₽, донат от " + username + ")"
+                + (ref.code != null ? ", код " + ref.code : "")
+                + (commission > 0 ? ", начислено " + commission + " ₽" : "")
                 + (dryRun ? " [dry-run]" : ""));
     }
 
-    private void notifyPurchase(String service, String nick, int days, double amount, String username) {
+    private void notifyPurchase(String service, String nick, int days, double amount, String username, String referralCode, int bonusDays) {
         if (!notifyEnabled || notifyLines == null || notifyLines.isEmpty()) return;
 
         String serviceLabel = service.equals("unban") ? "разбан" : "спонсорка";
@@ -241,6 +296,8 @@ public final class VanillaNightDonate extends JavaPlugin {
         ph.put("%time%", LocalTime.now().format(TIME_FORMAT));
         ph.put("%tps%", String.format(Locale.ROOT, "%.1f", tps.length > 0 ? tps[0] : 20.0));
         ph.put("%online%", String.valueOf(Bukkit.getOnlinePlayers().size()));
+        ph.put("%bonus%", String.valueOf(bonusDays));
+        ph.put("%ref%", referralCode == null ? "" : referralCode);
 
         Component message = Component.empty();
         for (String line : notifyLines) {
@@ -267,6 +324,67 @@ public final class VanillaNightDonate extends JavaPlugin {
         } catch (IllegalArgumentException ignored) {
             return null;
         }
+    }
+
+    private RefParse parseRef(String message) {
+        Matcher matcher = REF_PATTERN.matcher(message);
+        if (!matcher.find()) return new RefParse(message, null);
+        String code = matcher.group(1).toUpperCase(Locale.ROOT);
+        String cleaned = (message.substring(0, matcher.start()) + " " + message.substring(matcher.end()))
+                .replaceAll("\\s+", " ")
+                .trim();
+        return new RefParse(cleaned, code);
+    }
+
+    private void markDonor(String username, double amount, String code, String timestamp, boolean firstPurchase) {
+        if (username == null || username.isBlank()) return;
+        String key = username.toLowerCase(Locale.ROOT);
+        Donor donor = referrals.donors.computeIfAbsent(key, k -> new Donor());
+        if (firstPurchase) donor.firstAt = timestamp;
+        donor.total = round2(donor.total + amount);
+        if (code != null && donor.code == null) donor.code = code;
+    }
+
+    private static double round2(double value) {
+        return Math.round(value * 100.0) / 100.0;
+    }
+
+    private void loadReferrals() {
+        if (referralsFile == null || !referralsFile.exists()) {
+            referrals = new ReferralState();
+            return;
+        }
+        try {
+            String json = Files.readString(referralsFile.toPath(), StandardCharsets.UTF_8);
+            ReferralState loaded = gson.fromJson(json, ReferralState.class);
+            referrals = loaded != null ? loaded : new ReferralState();
+            if (referrals.codes == null) referrals.codes = new HashMap<>();
+            if (referrals.donors == null) referrals.donors = new HashMap<>();
+            if (referrals.purchases == null) referrals.purchases = new ArrayList<>();
+        } catch (Exception e) {
+            getLogger().warning("Не удалось прочитать referrals.json: " + e.getMessage());
+            referrals = new ReferralState();
+        }
+    }
+
+    private void saveReferrals() {
+        if (referralsFile == null) return;
+        try {
+            if (!referralsFile.getParentFile().exists() && !referralsFile.getParentFile().mkdirs()) return;
+            Files.writeString(referralsFile.toPath(), gson.toJson(referrals), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            getLogger().warning("Не удалось сохранить referrals.json: " + e.getMessage());
+        }
+    }
+
+    private ReferralCode findCodeByOwner(String owner) {
+        if (owner == null) return null;
+        for (Map.Entry<String, ReferralCode> entry : referrals.codes.entrySet()) {
+            if (entry.getValue().owner != null && entry.getValue().owner.equalsIgnoreCase(owner)) {
+                return entry.getValue();
+            }
+        }
+        return null;
     }
 
     private String detectService(String message, double amount) {
@@ -353,8 +471,183 @@ public final class VanillaNightDonate extends JavaPlugin {
         return obj.get(key).getAsString();
     }
 
+    private boolean handleRef(CommandSender sender, String[] args) {
+        String sub = args.length == 0 ? "code" : args[0].toLowerCase(Locale.ROOT);
+        boolean admin = sender.hasPermission("vndonate.admin");
+
+        if (sub.equals("code") || sub.equals("мой")) {
+            ReferralCode code = findCodeByOwner(sender.getName());
+            if (code == null) {
+                sender.sendMessage("У тебя пока нет реферального кода. Попроси администрацию создать.");
+            } else {
+                sender.sendMessage("Твой код: " + codeName(code) + " · " + code.percent + "% · заработано "
+                        + money(code.earned) + " ₽");
+            }
+            return true;
+        }
+
+        if (sub.equals("stats")) {
+            String requested = args.length > 1 ? args[1].toUpperCase(Locale.ROOT) : null;
+            if (requested == null) {
+                ReferralCode own = findCodeByOwner(sender.getName());
+                if (own == null) {
+                    sender.sendMessage("Нет кода. /ref stats <код> — для админа.");
+                    return true;
+                }
+                requested = codeName(own);
+            }
+            ReferralCode code = referrals.codes.get(requested);
+            if (code == null) {
+                sender.sendMessage("Код не найден.");
+                return true;
+            }
+            if (!admin && !code.owner.equalsIgnoreCase(sender.getName())) {
+                sender.sendMessage("Это чужой код.");
+                return true;
+            }
+            sender.sendMessage("Код " + requested + " · владелец " + code.owner + " · " + code.percent + "%");
+            sender.sendMessage("Использований: " + code.uses + " · заработано " + money(code.earned)
+                    + " ₽ · выплачено " + money(code.paid) + " ₽ · к выплате " + money(code.earned - code.paid) + " ₽");
+            return true;
+        }
+
+        if (sub.equals("top")) {
+            List<Map.Entry<String, ReferralCode>> list = new ArrayList<>(referrals.codes.entrySet());
+            list.sort((a, b) -> Double.compare(b.getValue().earned, a.getValue().earned));
+            sender.sendMessage("Топ рефереров:");
+            int limit = Math.min(5, list.size());
+            for (int i = 0; i < limit; i++) {
+                ReferralCode c = list.get(i).getValue();
+                sender.sendMessage((i + 1) + ". " + list.get(i).getKey() + " — " + money(c.earned) + " ₽, " + c.uses + " исп.");
+            }
+            return true;
+        }
+
+        if (!admin) {
+            sender.sendMessage("Доступно: /ref, /ref stats [код], /ref top");
+            return true;
+        }
+
+        if (sub.equals("create")) {
+            if (args.length < 3) {
+                sender.sendMessage("Использование: /ref create <код> <владелец> [процент]");
+                return true;
+            }
+            String name = args[1].toUpperCase(Locale.ROOT);
+            if (!name.matches("[A-Z0-9_-]{2,24}")) {
+                sender.sendMessage("Код: 2–24 символа, A-Z, 0-9, _ и -.");
+                return true;
+            }
+            if (referrals.codes.containsKey(name)) {
+                sender.sendMessage("Такой код уже есть.");
+                return true;
+            }
+            double percent = args.length >= 4 ? parseDouble(args[3], referralDefaultPercent) : referralDefaultPercent;
+            ReferralCode code = new ReferralCode();
+            code.owner = args[2];
+            code.percent = Math.max(0, Math.min(100, percent));
+            code.createdAt = LocalDate.now().format(DATE_FORMAT);
+            referrals.codes.put(name, code);
+            saveReferrals();
+            sender.sendMessage("Код " + name + " создан для " + code.owner + " (" + code.percent + "%)");
+            return true;
+        }
+
+        if (sub.equals("remove")) {
+            if (args.length < 2) {
+                sender.sendMessage("Использование: /ref remove <код>");
+                return true;
+            }
+            String name = args[1].toUpperCase(Locale.ROOT);
+            if (referrals.codes.remove(name) != null) {
+                saveReferrals();
+                sender.sendMessage("Код " + name + " удалён.");
+            } else {
+                sender.sendMessage("Код не найден.");
+            }
+            return true;
+        }
+
+        if (sub.equals("percent")) {
+            if (args.length < 3) {
+                sender.sendMessage("Использование: /ref percent <код> <процент>");
+                return true;
+            }
+            ReferralCode code = referrals.codes.get(args[1].toUpperCase(Locale.ROOT));
+            if (code == null) {
+                sender.sendMessage("Код не найден.");
+                return true;
+            }
+            code.percent = Math.max(0, Math.min(100, parseDouble(args[2], code.percent)));
+            saveReferrals();
+            sender.sendMessage("Код " + args[1].toUpperCase(Locale.ROOT) + ": " + code.percent + "%");
+            return true;
+        }
+
+        if (sub.equals("payout")) {
+            if (args.length < 3) {
+                sender.sendMessage("Использование: /ref payout <код> <сумма>");
+                return true;
+            }
+            ReferralCode code = referrals.codes.get(args[1].toUpperCase(Locale.ROOT));
+            if (code == null) {
+                sender.sendMessage("Код не найден.");
+                return true;
+            }
+            double amount = parseDouble(args[2], 0);
+            double balance = round2(code.earned - code.paid);
+            if (amount <= 0 || amount > balance + 0.001) {
+                sender.sendMessage("Сумма должна быть от 0 до " + money(balance) + " ₽.");
+                return true;
+            }
+            code.paid = round2(code.paid + amount);
+            saveReferrals();
+            sender.sendMessage("Выплата " + money(amount) + " ₽ по коду " + args[1].toUpperCase(Locale.ROOT)
+                    + ". Осталось: " + money(code.earned - code.paid) + " ₽");
+            return true;
+        }
+
+        if (sub.equals("list")) {
+            if (referrals.codes.isEmpty()) {
+                sender.sendMessage("Кодов пока нет.");
+                return true;
+            }
+            sender.sendMessage("Коды:");
+            for (Map.Entry<String, ReferralCode> e : referrals.codes.entrySet()) {
+                ReferralCode c = e.getValue();
+                sender.sendMessage(e.getKey() + " · " + c.owner + " · " + c.percent + "% · " + money(c.earned) + " ₽");
+            }
+            return true;
+        }
+
+        sender.sendMessage("Команды: /ref, /ref stats [код], /ref top; админ: create/remove/percent/payout/list");
+        return true;
+    }
+
+    private String codeName(ReferralCode target) {
+        for (Map.Entry<String, ReferralCode> e : referrals.codes.entrySet()) {
+            if (e.getValue() == target) return e.getKey();
+        }
+        return "";
+    }
+
+    private static double parseDouble(String value, double fallback) {
+        try {
+            return Double.parseDouble(value.replace(',', '.'));
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
+    private static String money(double value) {
+        return String.format(Locale.ROOT, "%.2f", value);
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (command.getName().equalsIgnoreCase("ref")) {
+            return handleRef(sender, args);
+        }
         if (!sender.hasPermission("vndonate.admin")) {
             sender.sendMessage("Нет прав.");
             return true;
@@ -378,6 +671,59 @@ public final class VanillaNightDonate extends JavaPlugin {
         }
         sender.sendMessage("/vndonate reload | status");
         return true;
+    }
+
+    private static final class RefParse {
+        final String cleaned;
+        final String code;
+
+        RefParse(String cleaned, String code) {
+            this.cleaned = cleaned;
+            this.code = code;
+        }
+    }
+
+    private static final class ReferralState {
+        Map<String, ReferralCode> codes = new HashMap<>();
+        Map<String, Donor> donors = new HashMap<>();
+        List<Purchase> purchases = new ArrayList<>();
+    }
+
+    private static final class ReferralCode {
+        String owner;
+        double percent;
+        int uses;
+        double earned;
+        double paid;
+        String createdAt;
+    }
+
+    private static final class Donor {
+        String firstAt;
+        double total;
+        String code;
+    }
+
+    private static final class Purchase {
+        String donationId;
+        String code;
+        String username;
+        String nick;
+        String timestamp;
+        double amount;
+        double commission;
+        int bonusDays;
+
+        Purchase(String donationId, String code, String username, String nick, String timestamp, double amount, double commission, int bonusDays) {
+            this.donationId = donationId;
+            this.code = code;
+            this.username = username;
+            this.nick = nick;
+            this.timestamp = timestamp;
+            this.amount = amount;
+            this.commission = commission;
+            this.bonusDays = bonusDays;
+        }
     }
 
     private static final class State {
