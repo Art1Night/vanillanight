@@ -9,7 +9,14 @@ commands:
     description: Управление DonateX-ботом
     usage: /vndonate reload|status
     permission: vndonate.admin
+  ref:
+    description: Реферальный код и статистика
+    usage: /ref | /ref stats [код] | /ref top
+    permission: vndonate.ref
 permissions:
   vndonate.admin:
     description: Доступ к управлению DonateX-ботом
     default: op
+  vndonate.ref:
+    description: Доступ к реферальным командам
+    default: true
