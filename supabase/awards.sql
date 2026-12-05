@@ -4,14 +4,14 @@
 create table if not exists public.awards_settings (
   id smallint primary key default 1 check (id = 1),
   title text not null default 'Премия VanillaNight',
-  season text not null default 'Сезон 5',
+  season text not null default 'Сезон 4',
   voting_open boolean not null default true,
   results_visible boolean not null default false,
   updated_at timestamptz not null default now()
 );
 
 insert into public.awards_settings (id, title, season, voting_open, results_visible)
-values (1, 'Премия VanillaNight', 'Сезон 5', true, false)
+values (1, 'Премия VanillaNight', 'Сезон 4', true, false)
 on conflict (id) do nothing;
 
 create table if not exists public.awards_nominations (
