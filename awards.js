@@ -100,7 +100,7 @@
       return;
     }
     const open = isVotingOpen();
-    statusText.textContent = open ? "Голосование открыто · до 26 декабря" : "Голосование закрыто";
+    statusText.textContent = open ? "Голосование открыто" : "Голосование закрыто";
     statusDot.classList.toggle("awards-dot--closed", !open);
     voteCountEl.textContent = state.session ? String(state.votes.size) : "—";
     nomCountEl.textContent = String(state.nominations.length);
