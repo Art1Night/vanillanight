@@ -8,10 +8,9 @@ select n.id,
        v.sort,
        true
 from (values
-  ('moderator', 'Vova_11643', 1),
-  ('moderator', 'WhiteSoulRR', 2),
-  ('moderator', 'kekmorii', 3),
-  ('moderator', 'sasandra', 4),
+  ('moderator', 'WhiteSoulRR', 1),
+  ('moderator', 'kekmorii', 2),
+  ('moderator', 'sasandra', 3),
 
   ('media', 'L0ki01Player', 1),
   ('media', 'WhiteSoulRR', 2),
