@@ -133,6 +133,14 @@
   .award-card--nextgen .award-card__cover { background: linear-gradient(120deg, rgba(45,212,191,.16), rgba(45,212,191,.02)); }
   .award-card--nextgen .award-card__cover-kicker { color: #5eead4; }
   .award-card__body { padding: 16px 20px 20px; }
+  .awards-list.is-settled .award-card,
+  .awards-list.is-settled .award-card__cover::after { animation: none; }
+  .awards-list.is-settled .cand.is-voted { animation: votePop .34s ease; }
+  @keyframes votePop {
+    0% { transform: scale(.985); }
+    55% { transform: scale(1.008); }
+    100% { transform: scale(1); }
+  }
   .award-card__desc { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
   .candidates { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
   .cand {
@@ -202,12 +210,14 @@
     html:not(.force-motion) .awards-page,
     html:not(.force-motion) .award-card,
     html:not(.force-motion) .award-card__cover::after,
-    html:not(.force-motion) .awards-crystals span { animation: none; }
+    html:not(.force-motion) .awards-crystals span,
+    html:not(.force-motion) .cand.is-voted { animation: none; }
   }
   html.no-motion .awards-page,
   html.no-motion .award-card,
   html.no-motion .award-card__cover::after,
-  html.no-motion .awards-crystals span { animation: none !important; }
+  html.no-motion .awards-crystals span,
+  html.no-motion .cand.is-voted { animation: none !important; }
   @media (max-width: 720px) {
     .awards-how { grid-template-columns: 1fr; }
   }
