@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const SUPABASE_URL = "https://memeenrruxbrbmajaqg.supabase.co";
+  const SUPABASE_URL = "https://memeennruxbrbmajlaqg.supabase.co";
   const SUPABASE_KEY = "sb_publishable_WlLRBsPKBC9yyn9E3JmL2Q_8TYKp9Qy";
 
   const $ = (sel) => document.querySelector(sel);
