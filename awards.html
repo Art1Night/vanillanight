@@ -31,20 +31,13 @@
   .awards-auth { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .awards-user { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
   .awards-user img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); }
-  .awards-hero { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 34px 0 8px; }
-  .awards-hero__copy { min-width: 0; }
-  .awards-hero__art {
-    position: relative; flex: 0 0 290px; width: 290px; height: 380px;
-    display: grid; place-items: center;
-  }
-  .awards-hero__art::before {
-    content: ""; position: absolute; inset: 12% 0 6%; border-radius: 50%;
-    background: radial-gradient(circle at 50% 45%, rgba(56,189,248,.22), rgba(167,139,250,.10) 45%, transparent 70%);
-    filter: blur(14px);
-  }
-  .awards-hero__art img {
-    position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain;
-    filter: drop-shadow(0 18px 26px rgba(0,0,0,.38));
+  .awards-hero { padding: 34px 0 8px; }
+  .awards-title { position: relative; display: inline-block; }
+  .awards-title__mascot {
+    position: absolute; right: -34px; bottom: -10px; z-index: 2;
+    width: 64px; height: auto; object-fit: contain;
+    transform: rotate(7deg); transform-origin: 50% 100%;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,.35));
     animation: founderFloat 5s ease-in-out infinite;
   }
   .awards-hero__line { margin: 18px 0 0; color: var(--dim); font-size: 12.5px; letter-spacing: .02em; }
@@ -169,14 +162,13 @@
   @media (prefers-reduced-motion: reduce) {
     html:not(.force-motion) .awards-page,
     html:not(.force-motion) .award-card,
-    html:not(.force-motion) .awards-hero__art img,
+    html:not(.force-motion) .awards-title__mascot,
     html:not(.force-motion) .awards-founder__art img,
     html:not(.force-motion) .award-card__cover::after { animation: none; }
   }
   @media (max-width: 720px) {
     .awards-how { grid-template-columns: 1fr; }
-    .awards-hero { flex-direction: column; align-items: flex-start; gap: 8px; }
-    .awards-hero__art { flex-basis: 210px; width: 210px; height: 290px; align-self: center; }
+    .awards-title__mascot { width: 44px; right: -8px; bottom: -6px; }
   }
   @media (max-width: 620px) {
     .awards-page { width: calc(100% - 28px); padding-top: 22px; }
@@ -207,19 +199,14 @@
   </header>
 
   <section class="awards-hero">
-    <div class="awards-hero__copy">
-      <span class="awards-kicker">❄ Сезон 4 · премия сообщества</span>
-      <h1>Премия<br><em>VanillaNight</em></h1>
-      <p class="awards-hero__line">Основатель проекта — <b>Art1Night</b></p>
-    </div>
-    <div class="awards-hero__art">
-      <img src="img/art1night-awards.gif" alt="Art1Night — основатель VanillaNight">
-    </div>
+    <span class="awards-kicker">❄ Сезон 4 · премия сообщества</span>
+    <h1>Премия<br><span class="awards-title"><em>VanillaNight</em><img class="awards-title__mascot" src="img/art1night-awards-small.gif" alt="Art1Night — основатель VanillaNight"></span></h1>
+    <p class="awards-hero__line">Основатель проекта — <b>Art1Night</b></p>
   </section>
 
   <div class="awards-sponsor">
     <span class="awards-sponsor__label">Спонсор премии</span>
-    <img src="https://mc-heads.net/avatar/mrcrabicks/64" alt="">
+    <img src="img/mrcrabicks-avatar.webp" alt="">
     <b>mrcrabicks</b>
     <small>спасибо за поддержку</small>
   </div>
