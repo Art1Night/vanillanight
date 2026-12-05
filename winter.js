@@ -7,6 +7,7 @@
 
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const forceMotion = document.documentElement.classList.contains("force-motion");
+  if (document.documentElement.classList.contains("no-motion")) return;
   if (prefersReduced && !forceMotion) return;
 
   const ctx = canvas.getContext("2d");
