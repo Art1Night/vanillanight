@@ -36,6 +36,21 @@
   .awards-page h1 { margin: 0 0 12px; font-size: clamp(34px, 5vw, 54px); line-height: 1.02; }
   .awards-page h1 em { color: #8fd8ff; font-style: normal; }
   .awards-sub { max-width: 680px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+  .awards-founder {
+    display: flex; align-items: center; gap: 22px; margin: 28px 0 0; padding: 18px 22px;
+    border: 1px solid rgba(143, 216, 255, .18); border-radius: 16px;
+    background: linear-gradient(100deg, rgba(56, 189, 248, .075), rgba(167, 139, 250, .045));
+  }
+  .awards-founder__art { position: relative; flex: 0 0 118px; width: 118px; height: 190px; display: grid; place-items: end center; }
+  .awards-founder__art::before {
+    content: ""; position: absolute; inset: 8px 0 0; border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, rgba(56,189,248,.22), transparent 68%);
+    filter: blur(10px);
+  }
+  .awards-founder__art img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(0,0,0,.35)); animation: founderFloat 5s ease-in-out infinite; }
+  .awards-founder__kicker { display: block; color: #8fd8ff; font: 600 10.5px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 7px; }
+  .awards-founder h2 { margin: 0 0 7px; font: 600 26px/1.1 var(--display); color: var(--ink); }
+  .awards-founder p { margin: 0; max-width: 620px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
   .awards-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 22px 0 28px; padding: 12px 16px; border: 1px solid rgba(125, 211, 252, .2); border-radius: 12px; background: rgba(56, 189, 248, .05); color: var(--muted); font-size: 13px; }
   .awards-status b { color: var(--ink); font-weight: 600; }
   .awards-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, .7); }
@@ -124,13 +139,18 @@
   @keyframes awardsIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes awardsUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes awardsShine { 0%, 62% { transform: translateX(-100%); } 78%, 100% { transform: translateX(100%); } }
+  @keyframes founderFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
   @media (prefers-reduced-motion: reduce) {
     html:not(.force-motion) .awards-page,
     html:not(.force-motion) .award-card,
+    html:not(.force-motion) .awards-founder__art img,
     html:not(.force-motion) .award-card__cover::after { animation: none; }
   }
   @media (max-width: 720px) {
     .awards-how { grid-template-columns: 1fr; }
+    .awards-founder { align-items: flex-start; gap: 14px; padding: 16px; }
+    .awards-founder__art { flex-basis: 86px; width: 86px; height: 140px; }
+    .awards-founder h2 { font-size: 22px; }
   }
   @media (max-width: 620px) {
     .awards-page { width: calc(100% - 28px); padding-top: 22px; }
@@ -161,10 +181,20 @@
   </header>
 
   <section class="awards-hero">
-    <span class="awards-kicker">❄ Сезон 5 · премия сообщества</span>
+    <span class="awards-kicker">❄ Сезон 4 · премия сообщества</span>
     <h1>Премия<br><em>VanillaNight</em></h1>
-    <p class="awards-sub">Номинации, кандидаты и голосование. Один Discord-аккаунт — один голос в каждой номинации. Результаты появятся после закрытия.</p>
   </section>
+
+  <div class="awards-founder">
+    <div class="awards-founder__art">
+      <img src="img/art1night-awards.webp" alt="Art1Night — основатель VanillaNight">
+    </div>
+    <div>
+      <span class="awards-founder__kicker">Основатель VanillaNight</span>
+      <h2>Art1Night</h2>
+      <p>Придумал сервер, собрал команду и держит этот мир с первого дня. Премия — его идея и его вечер.</p>
+    </div>
+  </div>
 
   <div class="awards-status" id="awardsStatus">
     <span class="awards-dot" id="awardsDot"></span>
