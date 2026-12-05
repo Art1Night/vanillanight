@@ -108,20 +108,45 @@ where id = 1;
 
 ## 7. Где смотреть голоса
 
-Сырые голоса: **Table Editor → awards_votes**.
+Сырые голоса: **Table Editor → awards_votes**. Там только id, без имён.
 
-Итоги по кандидатам — SQL Editor:
+Для удобства выполни один раз `awards-tally.sql` — появится представление `awards_tally` с номинациями, кандидатами и количеством голосов.
+
+Все результаты:
 
 ```sql
-select n.title, c.name, count(*) as votes
-from public.awards_votes v
-join public.awards_nominations n on n.id = v.nomination_id
-join public.awards_candidates c on c.id = v.candidate_id
-group by n.title, n.sort, c.name
-order by n.sort, votes desc;
+select *
+from public.awards_tally
+order by nomination_sort, votes desc, candidate;
 ```
 
-Голосование автоматически закрывается на сайте **26 декабря 2026, 23:59 МСК**, но в базе лучше дополнительно выставить `voting_open = false`.
+Победители:
+
+```sql
+select nomination, candidate, votes
+from (
+  select t.*, rank() over (partition by nomination_id order by votes desc) as place
+  from public.awards_tally t
+) x
+where place = 1
+order by nomination_sort, votes desc;
+```
+
+Проверка на двойной голос:
+
+```sql
+select user_id, nomination_id, count(*)
+from public.awards_votes
+group by user_id, nomination_id
+having count(*) > 1;
+```
+
+Общая статистика:
+
+```sql
+select count(*) as total_votes, count(distinct user_id) as voters
+from public.awards_votes;
+```
 
 ## 8. Проверка
 
