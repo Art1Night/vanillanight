@@ -10,6 +10,8 @@
   const statusText = $("#awardsStatusText");
   const statusDot = $("#awardsDot");
   const voteCountEl = $("#awardsVoteCount");
+  const nomCountEl = $("#awardsNomCount");
+  const candCountEl = $("#awardsCandCount");
   const loginBtn = $("#awardsLogin");
   const logoutBtn = $("#awardsLogout");
   const userEl = $("#awardsUser");
@@ -52,6 +54,15 @@
     return nominationId + ":" + candidateId;
   }
 
+  function plural(n, one, few, many) {
+    const abs = Math.abs(n) % 100;
+    const last = abs % 10;
+    if (abs > 10 && abs < 20) return many;
+    if (last === 1) return one;
+    if (last >= 2 && last <= 4) return few;
+    return many;
+  }
+
   function renderAuth() {
     const session = state.session;
     if (session && session.user) {
@@ -80,6 +91,8 @@
     statusText.textContent = open ? "Голосование открыто" : "Голосование закрыто";
     statusDot.classList.toggle("awards-dot--closed", !open);
     voteCountEl.textContent = state.session ? String(state.votes.size) : "—";
+    nomCountEl.textContent = String(state.nominations.length);
+    candCountEl.textContent = String(state.candidates.length);
   }
 
   function resultsFor(nominationId, candidateId, total) {
@@ -114,8 +127,13 @@
 
       const total = candidates.reduce((sum, c) => sum + (state.results.get(resultKey(nom.id, c.id)) || 0), 0);
 
-      html += '<article class="award-card">';
-      html += '<div class="award-card__head"><h2>' + esc(nom.title) + '</h2><span class="award-card__num">0' + (index + 1) + "</span></div>";
+      html += '<article class="award-card award-card--' + esc(nom.slug || "") + '">';
+      html += '<div class="award-card__cover">';
+      html += '<span class="award-card__cover-num">0' + (index + 1) + "</span>";
+      html += '<span class="award-card__cover-body"><span class="award-card__cover-kicker">Номинация</span><h2>' + esc(nom.title) + "</h2></span>";
+      html += '<span class="award-card__cover-count">' + candidates.length + " " + plural(candidates.length, "кандидат", "кандидата", "кандидатов") + "</span>";
+      html += "</div>";
+      html += '<div class="award-card__body">';
       if (nom.description) html += '<p class="award-card__desc">' + esc(nom.description) + "</p>";
 
       if (!candidates.length) {
@@ -125,7 +143,7 @@
         candidates.forEach((cand) => {
           const voted = state.votes.get(nom.id) === cand.id;
           const avatar = cand.avatar_url
-            ? '<img class="cand__avatar" src="' + esc(cand.avatar_url) + '" alt="">'
+            ? '<img class="cand__avatar" src="' + esc(cand.avatar_url) + '" alt="" loading="lazy">'
             : '<span class="cand__avatar">' + esc(initials(cand.name)) + "</span>";
           html +=
             '<button class="cand' + (voted ? " is-voted" : "") + '" type="button" data-nom="' + esc(nom.id) + '" data-cand="' + esc(cand.id) + '"' +
@@ -145,7 +163,7 @@
       if (open && !resultsVisible) {
         html += '<p class="award-results-note">Итоги откроются после закрытия голосования.</p>';
       }
-      html += "</article>";
+      html += "</div></article>";
     });
 
     listEl.innerHTML = html;
