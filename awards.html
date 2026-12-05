@@ -68,7 +68,11 @@
   .awards-corner--br span:nth-child(1) { width: 150px; height: 260px; right: 24px; bottom: 16px; transform: rotate(28deg); }
   .awards-corner--br span:nth-child(2) { width: 104px; height: 190px; right: 146px; bottom: 4px; transform: rotate(57deg); background-image: linear-gradient(135deg, rgba(196,181,253,.65), rgba(56,189,248,.16) 50%, transparent 78%); animation-delay: -5s, -4s; }
   .awards-corner--br span:nth-child(3) { width: 72px; height: 138px; right: 2px; bottom: 148px; transform: rotate(8deg); background-image: linear-gradient(135deg, rgba(94,234,212,.6), rgba(56,189,248,.12) 52%, transparent 78%); animation-delay: -11s, -8s; }
-  .awards-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .awards-top { display: flex; align-items: center; justify-content: space-between; gap: 14px 16px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .awards-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+  .awards-nav a { padding: 7px 10px; border-radius: 999px; color: var(--muted); font-size: 12.5px; text-decoration: none; white-space: nowrap; transition: color .18s, background .18s; }
+  .awards-nav a:hover { color: var(--ink); background: rgba(255,255,255,.05); }
+  .awards-nav a.is-active { color: #fff; background: rgba(255,255,255,.09); }
   .awards-back { font-size: 13px; color: var(--muted); text-decoration: none; }
   .awards-back:hover { color: var(--ink); }
   .awards-auth { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -247,6 +251,14 @@
         <small>премия</small>
       </span>
     </a>
+    <nav class="awards-nav" aria-label="Основная навигация">
+      <a href="/">Главная</a>
+      <a href="/#rules">Правила</a>
+      <a href="/#donate">Донат</a>
+      <a href="/#staff">Стафф</a>
+      <a href="/#faq">FAQ</a>
+      <a class="is-active" href="awards.html">Премия</a>
+    </nav>
     <div class="awards-auth">
       <span class="awards-user" id="awardsUser" hidden></span>
       <button class="btn btn--small btn--primary" id="awardsLogin" type="button">Войти через Discord</button>
