@@ -25,6 +25,28 @@
 <link rel="stylesheet" href="winter.css">
 <style>
   .awards-page { width: min(1080px, 100% - 40px); margin: 0 auto; padding: 34px 0 80px; }
+  .awards-crystals { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .awards-crystals::before {
+    content: ""; position: absolute; inset: -20%;
+    background:
+      radial-gradient(520px 420px at 18% 22%, rgba(56,189,248,.10), transparent 70%),
+      radial-gradient(480px 380px at 84% 30%, rgba(167,139,250,.10), transparent 70%),
+      radial-gradient(520px 420px at 52% 92%, rgba(45,212,191,.06), transparent 70%);
+    filter: blur(8px);
+  }
+  .awards-crystals span {
+    position: absolute; display: block; aspect-ratio: .64; opacity: .28;
+    background: linear-gradient(145deg, rgba(143,216,255,.85), rgba(167,139,250,.18) 52%, rgba(56,189,248,.06));
+    clip-path: polygon(50% 0, 92% 20%, 100% 68%, 50% 100%, 0 68%, 8% 20%);
+    filter: drop-shadow(0 0 16px rgba(56,189,248,.22));
+    animation: crystalFloat 16s ease-in-out infinite;
+  }
+  .awards-crystals span:nth-child(1) { left: 3%; top: 20%; width: 58px; animation-delay: -2s; }
+  .awards-crystals span:nth-child(2) { right: 4%; top: 13%; width: 86px; animation-delay: -7s; animation-duration: 19s; background: linear-gradient(145deg, rgba(196,181,253,.85), rgba(56,189,248,.16) 55%, transparent); }
+  .awards-crystals span:nth-child(3) { left: 10%; bottom: 7%; width: 112px; animation-delay: -11s; animation-duration: 21s; }
+  .awards-crystals span:nth-child(4) { right: 16%; bottom: 10%; width: 64px; animation-delay: -4s; animation-duration: 14s; background: linear-gradient(145deg, rgba(94,234,212,.8), rgba(56,189,248,.12) 55%, transparent); }
+  .awards-crystals span:nth-child(5) { left: 46%; top: 4%; width: 42px; animation-delay: -9s; animation-duration: 18s; opacity: .18; }
+  .awards-crystals span:nth-child(6) { right: 36%; top: 48%; width: 34px; animation-delay: -13s; animation-duration: 23s; opacity: .16; }
   .awards-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
   .awards-back { font-size: 13px; color: var(--muted); text-decoration: none; }
   .awards-back:hover { color: var(--ink); }
@@ -32,15 +54,14 @@
   .awards-user { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
   .awards-user img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); }
   .awards-hero { padding: 34px 0 8px; }
-  .awards-title { position: relative; display: inline-block; }
-  .awards-title__mascot {
-    position: absolute; right: -34px; bottom: -10px; z-index: 2;
-    width: 64px; height: auto; object-fit: contain;
-    transform: rotate(7deg); transform-origin: 50% 100%;
+  .awards-hero__bottom { display: flex; align-items: flex-end; gap: 13px; margin-top: 12px; }
+  .awards-mascot {
+    flex: 0 0 auto; width: 94px; height: auto; object-fit: contain;
     filter: drop-shadow(0 8px 12px rgba(0,0,0,.35));
-    animation: founderFloat 5s ease-in-out infinite;
   }
-  .awards-hero__line { margin: 18px 0 0; color: var(--dim); font-size: 12.5px; letter-spacing: .02em; }
+  .awards-hero__line { margin: 0 0 3px; color: var(--muted); font-size: 13px; letter-spacing: .01em; line-height: 1.5; }
+  .awards-hero__line b { color: #dff4ff; font-weight: 600; }
+  .awards-hero__owner { display: block; color: var(--dim); font: 500 10.5px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .05em; text-transform: uppercase; }
   .awards-hero__line b { color: #dff4ff; font-weight: 600; }
   .awards-sponsor {
     display: inline-flex; align-items: center; gap: 9px; margin: 14px 0 0; padding: 8px 14px 8px 8px;
@@ -159,16 +180,21 @@
   @keyframes awardsUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes awardsShine { 0%, 62% { transform: translateX(-100%); } 78%, 100% { transform: translateX(100%); } }
   @keyframes founderFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes crystalFloat {
+    0%, 100% { transform: translateY(0) rotate(-8deg); opacity: .2; }
+    50% { transform: translateY(-20px) rotate(9deg); opacity: .4; }
+  }
   @media (prefers-reduced-motion: reduce) {
     html:not(.force-motion) .awards-page,
     html:not(.force-motion) .award-card,
-    html:not(.force-motion) .awards-title__mascot,
     html:not(.force-motion) .awards-founder__art img,
-    html:not(.force-motion) .award-card__cover::after { animation: none; }
+    html:not(.force-motion) .award-card__cover::after,
+    html:not(.force-motion) .awards-crystals span { animation: none; }
   }
   @media (max-width: 720px) {
     .awards-how { grid-template-columns: 1fr; }
-    .awards-title__mascot { width: 44px; right: -8px; bottom: -6px; }
+    .awards-mascot { width: 76px; }
+    .awards-hero__bottom { gap: 10px; }
   }
   @media (max-width: 620px) {
     .awards-page { width: calc(100% - 28px); padding-top: 22px; }
@@ -180,6 +206,9 @@
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
+<div class="awards-crystals" aria-hidden="true">
+  <span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
 
 <div class="awards-page">
   <header class="awards-top">
@@ -200,8 +229,14 @@
 
   <section class="awards-hero">
     <span class="awards-kicker">❄ Сезон 4 · премия сообщества</span>
-    <h1>Премия<br><span class="awards-title"><em>VanillaNight</em><img class="awards-title__mascot" src="img/art1night-awards-small.gif" alt="Art1Night — основатель VanillaNight"></span></h1>
-    <p class="awards-hero__line">Основатель проекта — <b>Art1Night</b></p>
+    <h1>Премия<br><em>VanillaNight</em></h1>
+    <div class="awards-hero__bottom">
+      <img class="awards-mascot" src="img/art1night-ninja.gif" alt="Art1Night — основатель VanillaNight">
+      <div>
+        <p class="awards-hero__line">Первая премия VanillaNight — за <b>четыре сезона</b> вместе.</p>
+        <span class="awards-hero__owner">Art1Night · основатель</span>
+      </div>
+    </div>
   </section>
 
   <div class="awards-sponsor">
