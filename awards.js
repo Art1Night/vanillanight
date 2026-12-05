@@ -4,6 +4,7 @@
 
   const SUPABASE_URL = "https://memeennruxbrbmajlaqg.supabase.co";
   const SUPABASE_KEY = "sb_publishable_WlLRBsPKBC9yyn9E3JmL2Q_8TYKp9Qy";
+  const VOTING_ENDS_AT = Date.parse("2026-12-26T20:59:59Z");
 
   const $ = (sel) => document.querySelector(sel);
   const listEl = $("#awardsList");
@@ -16,6 +17,11 @@
   const logoutBtn = $("#awardsLogout");
   const userEl = $("#awardsUser");
   const toastEl = $("#awardsToast");
+  const suggestToggle = $("#suggestToggle");
+  const suggestForm = $("#suggestForm");
+  const suggestTitle = $("#suggestTitle");
+  const suggestText = $("#suggestText");
+  const suggestMsg = $("#suggestMsg");
 
   let client = null;
   let toastTimer = null;
@@ -54,6 +60,10 @@
     return nominationId + ":" + candidateId;
   }
 
+  function isVotingOpen() {
+    return !!(state.settings && state.settings.voting_open) && Date.now() < VOTING_ENDS_AT;
+  }
+
   function plural(n, one, few, many) {
     const abs = Math.abs(n) % 100;
     const last = abs % 10;
@@ -87,8 +97,8 @@
       statusDot.classList.add("awards-dot--closed");
       return;
     }
-    const open = !!state.settings.voting_open;
-    statusText.textContent = open ? "Голосование открыто" : "Голосование закрыто";
+    const open = isVotingOpen();
+    statusText.textContent = open ? "Голосование открыто · до 26 декабря" : "Голосование закрыто";
     statusDot.classList.toggle("awards-dot--closed", !open);
     voteCountEl.textContent = state.session ? String(state.votes.size) : "—";
     nomCountEl.textContent = String(state.nominations.length);
@@ -116,7 +126,7 @@
       return;
     }
 
-    const open = !!(state.settings && state.settings.voting_open);
+    const open = isVotingOpen();
     const resultsVisible = !!(state.settings && state.settings.results_visible);
     let html = "";
 
@@ -127,7 +137,7 @@
 
       const total = candidates.reduce((sum, c) => sum + (state.results.get(resultKey(nom.id, c.id)) || 0), 0);
 
-      html += '<article class="award-card award-card--' + esc(nom.slug || "") + '">';
+      html += '<article class="award-card award-card--' + esc(nom.slug || "") + '" style="--i:' + index + '">';
       html += '<div class="award-card__cover">';
       html += '<span class="award-card__cover-num">0' + (index + 1) + "</span>";
       html += '<span class="award-card__cover-body"><span class="award-card__cover-kicker">Номинация</span><h2>' + esc(nom.title) + "</h2></span>";
@@ -236,7 +246,7 @@
   }
 
   async function castVote(nominationId, candidateId) {
-    if (!state.settings || !state.settings.voting_open) {
+    if (!isVotingOpen()) {
       toast("Голосование закрыто.");
       return;
     }
@@ -299,9 +309,66 @@
     await loadAll();
   }
 
+  function authorName() {
+    const meta = (state.session && state.session.user && state.session.user.user_metadata) || {};
+    return meta.full_name || meta.name || meta.user_name || meta.preferred_username || "Discord";
+  }
+
+  function suggestMsgSet(text, kind) {
+    suggestMsg.textContent = text;
+    suggestMsg.className = "suggest-msg" + (kind ? " is-" + kind : "");
+  }
+
+  async function submitSuggestion(event) {
+    event.preventDefault();
+    if (!state.session) {
+      toast("Сначала войди через Discord.");
+      await login();
+      return;
+    }
+    const title = suggestTitle.value.trim();
+    const description = suggestText.value.trim();
+    if (title.length < 3) {
+      suggestMsgSet("Название должно быть хотя бы 3 символа.", "error");
+      return;
+    }
+
+    suggestMsgSet("Отправляем…");
+    const { error } = await client.from("awards_suggestions").insert({
+      user_id: state.session.user.id,
+      author: authorName(),
+      title,
+      description,
+    });
+
+    if (error) {
+      console.error(error);
+      suggestMsgSet("Не удалось отправить. Возможно, таблица заявок ещё не создана.", "error");
+      return;
+    }
+
+    suggestForm.reset();
+    suggestForm.hidden = true;
+    suggestToggle.textContent = "Предложить номинацию";
+    suggestMsgSet("Спасибо! Заявка отправлена администрации.", "ok");
+    toast("Заявка отправлена.");
+  }
+
   function bind() {
     loginBtn.addEventListener("click", login);
     logoutBtn.addEventListener("click", logout);
+
+    suggestToggle.addEventListener("click", async () => {
+      if (!state.session) {
+        toast("Чтобы предложить номинацию, войди через Discord.");
+        await login();
+        return;
+      }
+      suggestForm.hidden = !suggestForm.hidden;
+      suggestToggle.textContent = suggestForm.hidden ? "Предложить номинацию" : "Скрыть форму";
+      if (!suggestForm.hidden) suggestTitle.focus();
+    });
+    suggestForm.addEventListener("submit", submitSuggestion);
 
     listEl.addEventListener("click", (event) => {
       const button = event.target.closest(".cand");
