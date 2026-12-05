@@ -7,6 +7,8 @@
 
 Supabase → **SQL Editor** → New query → вставь содержимое `awards.sql` → **Run**.
 
+Затем один раз выполни `awards-suggestions.sql` — он создаёт таблицу заявок на свои номинации.
+
 Создадутся:
 
 - `awards_settings` — открыто/закрыто голосование и видимость итогов;
@@ -90,7 +92,38 @@ set voting_open = false, results_visible = false
 where id = 1;
 ```
 
-## 6. Проверка
+## 6. Заявки на свои номинации
+
+Форма на странице пишет в таблицу `awards_suggestions`. Смотреть:
+
+**Supabase → Table Editor → awards_suggestions**
+
+Там будут:
+
+- `author` — Discord-имя;
+- `title` — название номинации;
+- `description` — описание;
+- `status` — по умолчанию `new`;
+- `created_at`.
+
+## 7. Где смотреть голоса
+
+Сырые голоса: **Table Editor → awards_votes**.
+
+Итоги по кандидатам — SQL Editor:
+
+```sql
+select n.title, c.name, count(*) as votes
+from public.awards_votes v
+join public.awards_nominations n on n.id = v.nomination_id
+join public.awards_candidates c on c.id = v.candidate_id
+group by n.title, n.sort, c.name
+order by n.sort, votes desc;
+```
+
+Голосование автоматически закрывается на сайте **26 декабря 2026, 23:59 МСК**, но в базе лучше дополнительно выставить `voting_open = false`.
+
+## 8. Проверка
 
 1. Открой `/awards.html`.
 2. Нажми «Войти через Discord».
@@ -99,7 +132,7 @@ where id = 1;
 5. Проверь в Table Editor, что появилась строка в `awards_votes`.
 6. Попробуй проголосовать второй раз — голос должен обновиться, а не добавиться.
 
-## 7. Важно
+## 9. Важно
 
 - В сайте используется только `sb_publishable_...` — это публичный ключ.
 - `sb_secret_...` в сайт не вставлять. Старый секрет, который был в чате, перевыпусти: **Project Settings → API → Secret keys**.
