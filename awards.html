@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
   try {
-    var motion = localStorage.getItem("vn-motion");
+    var motion = localStorage.getItem("vn-awards-motion");
     if (motion === null) {
       motion = "1";
-      localStorage.setItem("vn-motion", "1");
+      localStorage.setItem("vn-awards-motion", "1");
     }
     if (motion === "1") document.documentElement.classList.add("force-motion");
     else document.documentElement.classList.add("no-motion");
