@@ -73,6 +73,8 @@
   .awards-nav a { padding: 7px 10px; border-radius: 999px; color: var(--muted); font-size: 12.5px; text-decoration: none; white-space: nowrap; transition: color .18s, background .18s; }
   .awards-nav a:hover { color: var(--ink); background: rgba(255,255,255,.05); }
   .awards-nav a.is-active { color: #fff; background: rgba(255,255,255,.09); }
+  .awards-tabs { margin-inline: 0; }
+  .awards-tabs a.tab { text-decoration: none; display: inline-flex; align-items: center; }
   .awards-back { font-size: 13px; color: var(--muted); text-decoration: none; }
   .awards-back:hover { color: var(--ink); }
   .awards-auth { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -251,13 +253,13 @@
         <small>премия</small>
       </span>
     </a>
-    <nav class="awards-nav" aria-label="Основная навигация">
-      <a href="/">Главная</a>
-      <a href="/#rules">Правила</a>
-      <a href="/#donate">Донат</a>
-      <a href="/#staff">Стафф</a>
-      <a href="/#faq">FAQ</a>
-      <a class="is-active" href="awards.html">Премия</a>
+    <nav class="tabs awards-tabs" aria-label="Основная навигация">
+      <a class="tab" href="/">Главная</a>
+      <a class="tab" href="/#rules">Правила</a>
+      <a class="tab" href="/#donate">Донат</a>
+      <a class="tab" href="/#staff">Стафф</a>
+      <a class="tab" href="/#faq">FAQ</a>
+      <a class="tab is-active" href="awards.html">Премия</a>
     </nav>
     <div class="awards-auth">
       <span class="awards-user" id="awardsUser" hidden></span>
