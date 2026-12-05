@@ -34,6 +34,7 @@
     candidates: [],
     votes: new Map(),
     results: new Map(),
+    hasRendered: false,
   };
 
   function toast(text) {
@@ -119,6 +120,9 @@
   }
 
   function render() {
+    if (state.hasRendered) listEl.classList.add("is-settled");
+    else state.hasRendered = true;
+
     renderStatus();
     renderAuth();
 
