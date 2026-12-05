@@ -26,6 +26,12 @@ from (values
   ('player', 'darknyasha3', 7),
   ('player', 'vova_11643', 8),
   ('player', 'smetanka0021', 9),
+  ('player', 'Kelajna', 10),
+  ('player', 'sasandra', 11),
+  ('player', 'mrcrabicks', 12),
+  ('player', 'top_endera_girl', 13),
+  ('player', '_Malutka_', 14),
+  ('player', 'Sharpness', 15),
 
   ('lady', 'sasandra', 1),
   ('lady', 'Kelajna', 2),
