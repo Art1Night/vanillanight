@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  try {
+    var motion = localStorage.getItem("vn-motion");
+    if (motion === null) {
+      motion = "1";
+      localStorage.setItem("vn-motion", "1");
+    }
+    if (motion === "1") document.documentElement.classList.add("force-motion");
+    else document.documentElement.classList.add("no-motion");
+  } catch (e) {
+    document.documentElement.classList.add("force-motion");
+  }
+</script>
 <title>Премия VanillaNight — голосование</title>
 <meta name="description" content="Премия VanillaNight: номинации, кандидаты и голосование. Вход через Discord, один голос в каждой номинации.">
 <meta property="og:type" content="website">
@@ -62,13 +75,9 @@
   .awards-user { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
   .awards-user img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); }
   .awards-hero { padding: 34px 0 8px; }
-  .awards-hero__bottom { display: flex; align-items: flex-end; gap: 13px; margin-top: 12px; }
-  .awards-mascot {
-    flex: 0 0 auto; width: 94px; height: auto; object-fit: contain;
-  }
-  .awards-hero__line { margin: 0 0 3px; color: var(--muted); font-size: 13px; letter-spacing: .01em; line-height: 1.5; }
+  .awards-hero__line { margin: 18px 0 0; color: var(--muted); font-size: 13px; letter-spacing: .01em; line-height: 1.5; }
   .awards-hero__line b { color: #dff4ff; font-weight: 600; }
-  .awards-hero__owner { display: block; color: var(--dim); font: 500 10.5px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .05em; text-transform: uppercase; }
+  .awards-motion { display: flex; justify-content: center; margin: 28px 0 0; }
   .awards-hero__line b { color: #dff4ff; font-weight: 600; }
   .awards-sponsor {
     display: inline-flex; align-items: center; gap: 9px; margin: 14px 0 0; padding: 8px 14px 8px 8px;
@@ -192,14 +201,15 @@
   @media (prefers-reduced-motion: reduce) {
     html:not(.force-motion) .awards-page,
     html:not(.force-motion) .award-card,
-    html:not(.force-motion) .awards-founder__art img,
     html:not(.force-motion) .award-card__cover::after,
     html:not(.force-motion) .awards-crystals span { animation: none; }
   }
+  html.no-motion .awards-page,
+  html.no-motion .award-card,
+  html.no-motion .award-card__cover::after,
+  html.no-motion .awards-crystals span { animation: none !important; }
   @media (max-width: 720px) {
     .awards-how { grid-template-columns: 1fr; }
-    .awards-mascot { width: 76px; }
-    .awards-hero__bottom { gap: 10px; }
   }
   @media (max-width: 620px) {
     .awards-page { width: calc(100% - 28px); padding-top: 22px; }
@@ -238,13 +248,7 @@
   <section class="awards-hero">
     <span class="awards-kicker">❄ Сезон 4 · премия сообщества</span>
     <h1>Премия<br><em>VanillaNight</em></h1>
-    <div class="awards-hero__bottom">
-      <img class="awards-mascot" src="img/art1night-ninja.gif" alt="Art1Night — основатель VanillaNight">
-      <div>
-        <p class="awards-hero__line">Первая премия VanillaNight — за <b>четыре сезона</b> вместе.</p>
-        <span class="awards-hero__owner">Art1Night · основатель</span>
-      </div>
-    </div>
+    <p class="awards-hero__line">Первая премия VanillaNight — за <b>четыре сезона</b> вместе.</p>
   </section>
 
   <div class="awards-sponsor">
@@ -296,6 +300,10 @@
   </section>
 
   <p class="awards-note">Голосование честное: один Discord-аккаунт = один голос в номинации. Можно изменить голос до закрытия. Если кандидат не отображается — обнови страницу после добавления.</p>
+
+  <div class="awards-motion">
+    <button class="btn btn--ghost" id="awardsMotion" type="button">Выключить анимации</button>
+  </div>
 </div>
 
 <div class="awards-toast" id="awardsToast" role="status" aria-live="polite"></div>
