@@ -171,9 +171,6 @@
         html += "</div>";
       }
 
-      if (open && !resultsVisible) {
-        html += '<p class="award-results-note">Итоги откроются после закрытия голосования.</p>';
-      }
       html += "</div></article>";
     });
 
