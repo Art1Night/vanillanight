@@ -90,6 +90,45 @@
   .awards-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(10px); z-index: 90; padding: 11px 16px; border-radius: 10px; border: 1px solid var(--line); background: rgba(8, 14, 28, .95); color: var(--ink); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; }
   .awards-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .awards-note { margin-top: 24px; color: var(--dim); font-size: 12.5px; line-height: 1.6; }
+  [hidden] { display: none !important; }
+  .awards-page { animation: awardsIn .55s ease both; }
+  .award-card { animation: awardsUp .5s ease both; animation-delay: calc(var(--i, 0) * 55ms); }
+  .award-card__cover { position: relative; overflow: hidden; }
+  .award-card__cover::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgba(223,244,255,.055) 48%, transparent 66%);
+    transform: translateX(-100%); animation: awardsShine 7s ease-in-out infinite;
+  }
+  .cand { position: relative; overflow: hidden; }
+  .cand::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(220px 80px at var(--mx, 50%) 50%, rgba(143,216,255,.12), transparent 70%);
+    opacity: 0; transition: opacity .18s;
+  }
+  .cand:hover::after { opacity: 1; }
+  .awards-suggest { margin-top: 28px; padding: 22px; }
+  .awards-suggest__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+  .awards-suggest h2 { margin: 0; font: 600 20px/1.25 var(--display); color: var(--ink); }
+  .awards-suggest p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .suggest-form { display: grid; gap: 11px; margin-top: 16px; }
+  .suggest-form label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+  .suggest-form input, .suggest-form textarea {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line);
+    background: rgba(255,255,255,.04); color: var(--ink); font: 400 13.5px/1.5 var(--font);
+  }
+  .suggest-form input:focus, .suggest-form textarea:focus { outline: 2px solid rgba(143,216,255,.45); outline-offset: 1px; }
+  .suggest-form textarea { min-height: 92px; resize: vertical; }
+  .suggest-msg { margin: 0; color: var(--muted); font-size: 12.5px; min-height: 18px; }
+  .suggest-msg.is-ok { color: #86efac; }
+  .suggest-msg.is-error { color: #fda4af; }
+  @keyframes awardsIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes awardsUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes awardsShine { 0%, 62% { transform: translateX(-100%); } 78%, 100% { transform: translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    html:not(.force-motion) .awards-page,
+    html:not(.force-motion) .award-card,
+    html:not(.force-motion) .award-card__cover::after { animation: none; }
+  }
   @media (max-width: 720px) {
     .awards-how { grid-template-columns: 1fr; }
   }
@@ -133,6 +172,7 @@
     <span>Номинаций: <b id="awardsNomCount">—</b></span>
     <span>Кандидатов: <b id="awardsCandCount">—</b></span>
     <span>Ваших голосов: <b id="awardsVoteCount">—</b></span>
+    <span>До: <b>26 декабря 2026, 23:59 МСК</b></span>
   </div>
 
   <div class="awards-how">
@@ -144,6 +184,28 @@
   <div class="awards-list" id="awardsList">
     <div class="award-card"><div class="awards-empty">Загружаем номинации…</div></div>
   </div>
+
+  <section class="award-card awards-suggest" id="awardsSuggest">
+    <div class="awards-suggest__head">
+      <div>
+        <h2>Своя номинация</h2>
+        <p>Есть идея номинации? Предложи её — заявки увидит администрация.</p>
+      </div>
+      <button class="btn btn--ghost" id="suggestToggle" type="button">Предложить номинацию</button>
+    </div>
+    <form class="suggest-form" id="suggestForm" hidden>
+      <label>
+        Название номинации
+        <input id="suggestTitle" maxlength="80" required placeholder="Например, «Хранитель сезона»">
+      </label>
+      <label>
+        Почему она нужна
+        <textarea id="suggestText" maxlength="600" placeholder="Коротко опиши идею и кого можно номинировать"></textarea>
+      </label>
+      <button class="btn btn--primary" type="submit">Отправить</button>
+      <p class="suggest-msg" id="suggestMsg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
 
   <p class="awards-note">Голосование честное: один Discord-аккаунт = один голос в номинации. Можно изменить голос до закрытия. Если кандидат не отображается — обнови страницу после добавления.</p>
 </div>
