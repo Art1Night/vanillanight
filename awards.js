@@ -22,6 +22,7 @@
   const suggestTitle = $("#suggestTitle");
   const suggestText = $("#suggestText");
   const suggestMsg = $("#suggestMsg");
+  const motionBtn = $("#awardsMotion");
 
   let client = null;
   let toastTimer = null;
@@ -357,6 +358,17 @@
   function bind() {
     loginBtn.addEventListener("click", login);
     logoutBtn.addEventListener("click", logout);
+
+    if (motionBtn) {
+      const motionOff = document.documentElement.classList.contains("no-motion");
+      motionBtn.textContent = motionOff ? "Включить анимации" : "Выключить анимации";
+      motionBtn.addEventListener("click", () => {
+        try {
+          localStorage.setItem("vn-motion", motionOff ? "1" : "0");
+        } catch (e) {}
+        location.reload();
+      });
+    }
 
     suggestToggle.addEventListener("click", async () => {
       if (!state.session) {
