@@ -26,27 +26,35 @@
 <style>
   .awards-page { width: min(1080px, 100% - 40px); margin: 0 auto; padding: 34px 0 80px; }
   .awards-crystals { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-  .awards-crystals::before {
-    content: ""; position: absolute; inset: -20%;
-    background:
-      radial-gradient(520px 420px at 18% 22%, rgba(56,189,248,.10), transparent 70%),
-      radial-gradient(480px 380px at 84% 30%, rgba(167,139,250,.10), transparent 70%),
-      radial-gradient(520px 420px at 52% 92%, rgba(45,212,191,.06), transparent 70%);
-    filter: blur(8px);
+  .awards-corner { position: absolute; width: 430px; height: 430px; opacity: .5; }
+  .awards-corner--tl { top: -80px; left: -90px; }
+  .awards-corner--tr { top: -80px; right: -90px; }
+  .awards-corner--bl { bottom: -80px; left: -90px; }
+  .awards-corner--br { bottom: -80px; right: -90px; }
+  .awards-corner::before {
+    content: ""; position: absolute; width: 230px; height: 230px; border-radius: 50%;
+    top: 8%; left: 8%; background: radial-gradient(circle, rgba(56,189,248,.14), transparent 70%);
+    filter: blur(26px);
   }
-  .awards-crystals span {
-    position: absolute; display: block; aspect-ratio: .64; opacity: .28;
-    background: linear-gradient(145deg, rgba(143,216,255,.85), rgba(167,139,250,.18) 52%, rgba(56,189,248,.06));
-    clip-path: polygon(50% 0, 92% 20%, 100% 68%, 50% 100%, 0 68%, 8% 20%);
-    filter: drop-shadow(0 0 16px rgba(56,189,248,.22));
-    animation: crystalFloat 16s ease-in-out infinite;
+  .awards-corner span {
+    position: absolute; display: block; background-size: 220% 220%;
+    background-image: linear-gradient(135deg, rgba(143,216,255,.7), rgba(167,139,250,.2) 48%, transparent 76%);
+    clip-path: polygon(50% 0, 100% 32%, 78% 100%, 22% 100%, 0 32%);
+    filter: drop-shadow(0 0 14px rgba(56,189,248,.18));
+    animation: crystalFlow 13s linear infinite, crystalPulse 8s ease-in-out infinite;
   }
-  .awards-crystals span:nth-child(1) { left: 3%; top: 20%; width: 58px; animation-delay: -2s; }
-  .awards-crystals span:nth-child(2) { right: 4%; top: 13%; width: 86px; animation-delay: -7s; animation-duration: 19s; background: linear-gradient(145deg, rgba(196,181,253,.85), rgba(56,189,248,.16) 55%, transparent); }
-  .awards-crystals span:nth-child(3) { left: 10%; bottom: 7%; width: 112px; animation-delay: -11s; animation-duration: 21s; }
-  .awards-crystals span:nth-child(4) { right: 16%; bottom: 10%; width: 64px; animation-delay: -4s; animation-duration: 14s; background: linear-gradient(145deg, rgba(94,234,212,.8), rgba(56,189,248,.12) 55%, transparent); }
-  .awards-crystals span:nth-child(5) { left: 46%; top: 4%; width: 42px; animation-delay: -9s; animation-duration: 18s; opacity: .18; }
-  .awards-crystals span:nth-child(6) { right: 36%; top: 48%; width: 34px; animation-delay: -13s; animation-duration: 23s; opacity: .16; }
+  .awards-corner--tl span:nth-child(1) { width: 150px; height: 260px; left: 24px; top: 16px; transform: rotate(28deg); }
+  .awards-corner--tl span:nth-child(2) { width: 104px; height: 190px; left: 146px; top: 4px; transform: rotate(57deg); background-image: linear-gradient(135deg, rgba(196,181,253,.65), rgba(56,189,248,.16) 50%, transparent 78%); animation-delay: -4s, -2s; }
+  .awards-corner--tl span:nth-child(3) { width: 72px; height: 138px; left: 2px; top: 148px; transform: rotate(8deg); background-image: linear-gradient(135deg, rgba(94,234,212,.6), rgba(56,189,248,.12) 52%, transparent 78%); animation-delay: -8s, -5s; }
+  .awards-corner--tr span:nth-child(1) { width: 150px; height: 260px; right: 24px; top: 16px; transform: rotate(-28deg); }
+  .awards-corner--tr span:nth-child(2) { width: 104px; height: 190px; right: 146px; top: 4px; transform: rotate(-57deg); background-image: linear-gradient(135deg, rgba(196,181,253,.65), rgba(56,189,248,.16) 50%, transparent 78%); animation-delay: -3s, -6s; }
+  .awards-corner--tr span:nth-child(3) { width: 72px; height: 138px; right: 2px; top: 148px; transform: rotate(-8deg); background-image: linear-gradient(135deg, rgba(94,234,212,.6), rgba(56,189,248,.12) 52%, transparent 78%); animation-delay: -9s, -1s; }
+  .awards-corner--bl span:nth-child(1) { width: 150px; height: 260px; left: 24px; bottom: 16px; transform: rotate(-28deg); }
+  .awards-corner--bl span:nth-child(2) { width: 104px; height: 190px; left: 146px; bottom: 4px; transform: rotate(-57deg); background-image: linear-gradient(135deg, rgba(196,181,253,.65), rgba(56,189,248,.16) 50%, transparent 78%); animation-delay: -6s, -3s; }
+  .awards-corner--bl span:nth-child(3) { width: 72px; height: 138px; left: 2px; bottom: 148px; transform: rotate(-8deg); background-image: linear-gradient(135deg, rgba(94,234,212,.6), rgba(56,189,248,.12) 52%, transparent 78%); animation-delay: -10s, -7s; }
+  .awards-corner--br span:nth-child(1) { width: 150px; height: 260px; right: 24px; bottom: 16px; transform: rotate(28deg); }
+  .awards-corner--br span:nth-child(2) { width: 104px; height: 190px; right: 146px; bottom: 4px; transform: rotate(57deg); background-image: linear-gradient(135deg, rgba(196,181,253,.65), rgba(56,189,248,.16) 50%, transparent 78%); animation-delay: -5s, -4s; }
+  .awards-corner--br span:nth-child(3) { width: 72px; height: 138px; right: 2px; bottom: 148px; transform: rotate(8deg); background-image: linear-gradient(135deg, rgba(94,234,212,.6), rgba(56,189,248,.12) 52%, transparent 78%); animation-delay: -11s, -8s; }
   .awards-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
   .awards-back { font-size: 13px; color: var(--muted); text-decoration: none; }
   .awards-back:hover { color: var(--ink); }
@@ -57,7 +65,6 @@
   .awards-hero__bottom { display: flex; align-items: flex-end; gap: 13px; margin-top: 12px; }
   .awards-mascot {
     flex: 0 0 auto; width: 94px; height: auto; object-fit: contain;
-    filter: drop-shadow(0 8px 12px rgba(0,0,0,.35));
   }
   .awards-hero__line { margin: 0 0 3px; color: var(--muted); font-size: 13px; letter-spacing: .01em; line-height: 1.5; }
   .awards-hero__line b { color: #dff4ff; font-weight: 600; }
@@ -180,10 +187,8 @@
   @keyframes awardsUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes awardsShine { 0%, 62% { transform: translateX(-100%); } 78%, 100% { transform: translateX(100%); } }
   @keyframes founderFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-  @keyframes crystalFloat {
-    0%, 100% { transform: translateY(0) rotate(-8deg); opacity: .2; }
-    50% { transform: translateY(-20px) rotate(9deg); opacity: .4; }
-  }
+  @keyframes crystalFlow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @keyframes crystalPulse { 0%, 100% { opacity: .28; } 50% { opacity: .55; } }
   @media (prefers-reduced-motion: reduce) {
     html:not(.force-motion) .awards-page,
     html:not(.force-motion) .award-card,
@@ -207,7 +212,10 @@
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="awards-crystals" aria-hidden="true">
-  <span></span><span></span><span></span><span></span><span></span><span></span>
+  <div class="awards-corner awards-corner--tl"><span></span><span></span><span></span></div>
+  <div class="awards-corner awards-corner--tr"><span></span><span></span><span></span></div>
+  <div class="awards-corner awards-corner--bl"><span></span><span></span><span></span></div>
+  <div class="awards-corner awards-corner--br"><span></span><span></span><span></span></div>
 </div>
 
 <div class="awards-page">
