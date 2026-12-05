@@ -28,7 +28,7 @@ from (values
   ('player', 'vova_11643', 8),
   ('player', 'smetanka0021', 9),
 
-  ('lady', 'Sasandra', 1),
+  ('lady', 'sasandra', 1),
   ('lady', 'Kelajna', 2),
   ('lady', 'top_endera_girl', 3),
   ('lady', 'Waferr_', 4),
@@ -44,7 +44,7 @@ from (values
   ('nextgen', 'L0ki01Player', 3),
   ('nextgen', '3ifir', 4),
   ('nextgen', 'CHUMACHECHKA', 5),
-  ('nextgen', 'Sasandra', 6)
+  ('nextgen', 'sasandra', 6)
 ) as v(slug, name, sort)
 join public.awards_nominations n on n.slug = v.slug
 where not exists (
