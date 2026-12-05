@@ -27,7 +27,8 @@ html.winter main,
 html.winter .site-foot,
 html.winter .log-page,
 html.winter .ref-page,
-html.winter .const-page {
+html.winter .const-page,
+html.winter .awards-page {
   position: relative;
   z-index: 1;
 }
