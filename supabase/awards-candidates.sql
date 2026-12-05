@@ -1,4 +1,4 @@
--- Кандидаты премии VanillaNight · сезон 5
+-- Кандидаты премии VanillaNight · сезон 4
 -- Выполнять после awards.sql. Повторный запуск не создаёт дубликаты.
 
 insert into public.awards_candidates (nomination_id, name, avatar_url, sort, active)
