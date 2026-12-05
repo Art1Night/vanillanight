@@ -1,7 +1,7 @@
 # Премия VanillaNight · настройка
 
 Страница: `https://art1night.fun/awards.html`
-База: Supabase `memeenrruxbrbmajaqg`.
+База: Supabase `memeennruxbrbmajlaqg`.
 
 ## 1. SQL
 
