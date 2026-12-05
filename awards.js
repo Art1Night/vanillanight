@@ -364,7 +364,7 @@
       motionBtn.textContent = motionOff ? "Включить анимации" : "Выключить анимации";
       motionBtn.addEventListener("click", () => {
         try {
-          localStorage.setItem("vn-motion", motionOff ? "1" : "0");
+          localStorage.setItem("vn-awards-motion", motionOff ? "1" : "0");
         } catch (e) {}
         location.reload();
       });
