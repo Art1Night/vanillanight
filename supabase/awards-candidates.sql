@@ -52,6 +52,7 @@ from (values
   ('nextgen', 'CHUMACHECHKA', 5),
   ('nextgen', 'sasandra', 6),
   ('nextgen', 'darknyasha3', 7),
+  ('nextgen', 'WespB', 8),
 
   ('oldgen', 'Lanzri', 1),
   ('oldgen', 'Sharpness', 2),
