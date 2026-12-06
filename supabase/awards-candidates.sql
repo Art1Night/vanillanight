@@ -50,6 +50,7 @@ from (values
   ('nextgen', '3ifir', 4),
   ('nextgen', 'CHUMACHECHKA', 5),
   ('nextgen', 'sasandra', 6),
+  ('nextgen', 'darknyasha3', 7),
 
   ('oldgen', 'Lanzri', 1),
   ('oldgen', 'Sharpness', 2),
