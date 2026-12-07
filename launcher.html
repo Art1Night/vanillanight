@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru" class="winter">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArtLauncher — лаунчер Minecraft от Art1Night</title>
+<meta name="description" content="ArtLauncher — современный лаунчер Minecraft: сборки в один клик, проверка модов, шейдеры, друзья и свой вид. Windows 10+.">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="canonical" href="https://art1night.fun/launcher.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VanillaNight">
+<meta property="og:title" content="ArtLauncher — Minecraft без возни">
+<meta property="og:description" content="Сборки в один клик, проверка модов, шейдеры и друзья. Лаунчер от Art1Night.">
+<meta property="og:url" content="https://art1night.fun/launcher.html">
+<meta property="og:image" content="https://art1night.fun/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="winter.css">
+<link rel="stylesheet" href="launcher.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="launcher-page">
+  <header class="launcher-top">
+    <a class="brand" href="/">
+      <img class="logo" src="img/logo.png" alt="" width="38" height="38">
+      <span class="brand__text">
+        <strong>VanillaNight</strong>
+        <small>лаунчер</small>
+      </span>
+    </a>
+    <nav class="tabs launcher-tabs" aria-label="Основная навигация">
+      <a class="tab" href="/">Главная</a>
+      <a class="tab" href="/#rules">Правила</a>
+      <a class="tab" href="/#donate">Донат</a>
+      <a class="tab" href="/#staff">Стафф</a>
+      <a class="tab" href="/#faq">FAQ</a>
+      <a class="tab" href="awards.html">Премия</a>
+      <a class="tab is-active" href="launcher.html">Лаунчер</a>
+    </nav>
+    <a class="btn btn--small" href="https://github.com/Art1Night/artlauncher/releases/latest" target="_blank" rel="noopener">Скачать</a>
+  </header>
+
+  <section class="launcher-hero">
+    <div>
+      <span class="launcher-kicker">✦ ArtLauncher · Windows 10+</span>
+      <h1>Minecraft<br><em>без возни</em></h1>
+      <p class="launcher-hero__sub">Сборки в один клик, проверка модов, шейдеры и друзья — в одном лаунчере. Больше не нужно искать моды по сайтам и собирать всё вручную.</p>
+      <div class="launcher-hero__actions">
+        <a class="btn btn--primary" href="https://github.com/Art1Night/artlauncher/releases/latest" target="_blank" rel="noopener">Скачать для Windows</a>
+        <a class="btn btn--ghost" href="https://t.me/art1night" target="_blank" rel="noopener">Купить лицензию</a>
+      </div>
+      <p class="launcher-hero__meta">Бесплатная версия — 2 сборки по 20 модов. Лицензия — 200 ₽, код приходит после оплаты.</p>
+    </div>
+
+    <div class="launcher-visual" aria-hidden="true">
+      <div class="lm">
+        <div class="lm__bar">
+          <span class="lm__dots"><i></i><i></i><i></i></span>
+          <span>ArtLauncher</span>
+          <span class="lm__badge">1.21.11</span>
+        </div>
+        <div class="lm__body">
+          <aside class="lm__side">
+            <span class="is-active">Играть</span>
+            <span>Сборки</span>
+            <span>Моды</span>
+            <span>Шейдеры</span>
+            <span>Друзья</span>
+            <span>Темы</span>
+          </aside>
+          <div class="lm__main">
+            <div class="lm__cover">
+              <b>VanillaNight</b>
+              <small>Сезон 4 · ваниль · 1.21.11</small>
+            </div>
+            <div class="lm__mods">
+              <span>Simple Voice Chat</span>
+              <span>EmoteCraft</span>
+              <span>PatPat</span>
+              <span>CPM</span>
+            </div>
+            <span class="lm__play">Играть</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <header class="section-head">
+      <span class="eyebrow">✦ Что внутри</span>
+      <h2>Лаунчер, который убирает рутину</h2>
+      <p>Моды, зависимости, конфликты и перенос сборки — всё решается внутри.</p>
+    </header>
+    <div class="launcher-features">
+      <article class="card launcher-feature">
+        <span class="launcher-feature__ico">⚡</span>
+        <h3>Сборки в один клик</h3>
+        <p>Друг прислал файл <code>.alp</code> — открыл, нажал «Установить», всё скачалось.</p>
+      </article>
+      <article class="card launcher-feature">
+        <span class="launcher-feature__ico">🛠</span>
+        <h3>Починка сборки</h3>
+        <p>Находит дубли модов, нехватку зависимостей и несовместимые версии. «Исправить всё» — и игра запускается.</p>
+      </article>
+      <article class="card launcher-feature">
+        <span class="launcher-feature__ico">🌈</span>
+        <h3>Шейдеры и моды</h3>
+        <p>Тысячи модов с Modrinth, установка в пару кликов, зависимости подтягиваются сами.</p>
+      </article>
+      <article class="card launcher-feature">
+        <span class="launcher-feature__ico">👥</span>
+        <h3>Друзья</h3>
+        <p>Видно, кто играет и во что. Сборку можно передать одной кнопкой.</p>
+      </article>
+      <article class="card launcher-feature">
+        <span class="launcher-feature__ico">🎨</span>
+        <h3>Свой вид</h3>
+        <p>Шесть тем, свой цвет акцента и фон лаунчера с регулировкой затемнения.</p>
+      </article>
+      <article class="card launcher-feature">
+        <span class="launcher-feature__ico">☕</span>
+        <h3>Оптимизация Java</h3>
+        <p>Лаунчер сам подбирает параметры Java, чтобы игра работала стабильнее.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block">
+    <header class="section-head">
+      <span class="eyebrow">✦ Бесплатно и с лицензией</span>
+      <h2>Сначала играешь, потом решаешь</h2>
+      <p>Без лицензии лаунчер полноценно запускает игру. Ограничения — только на продвинутые функции.</p>
+    </header>
+    <div class="launcher-price">
+      <article class="card launcher-plan">
+        <div class="launcher-plan__top">
+          <h3>Бесплатно</h3>
+          <span class="launcher-plan__price">0 ₽</span>
+        </div>
+        <p>Для обычной игры и знакомства с лаунчером.</p>
+        <ul>
+          <li>2 сборки</li>
+          <li>до 20 модов на сборку</li>
+          <li>установка и запуск игры</li>
+          <li>проверка сборки</li>
+          <li>оптимизация Java</li>
+          <li>автообновления</li>
+          <li>статус в Discord</li>
+        </ul>
+        <a class="btn btn--ghost btn--wide" href="https://github.com/Art1Night/artlauncher/releases/latest" target="_blank" rel="noopener">Скачать бесплатно</a>
+      </article>
+
+      <article class="card launcher-plan launcher-plan--main">
+        <div class="launcher-plan__top">
+          <h3>Лицензия</h3>
+          <span class="launcher-plan__price">200 ₽<small> / навсегда</small></span>
+        </div>
+        <p>Полный лаунчер: сборки, шейдеры, друзья и свой вид.</p>
+        <ul>
+          <li>сборки без ограничений</li>
+          <li>моды без ограничений</li>
+          <li>шейдеры с Modrinth</li>
+          <li>сборки в один клик</li>
+          <li>авто-починка конфликтов</li>
+          <li>друзья в лаунчере</li>
+          <li>свои темы и фон</li>
+          <li>код на 2 компьютера</li>
+        </ul>
+        <a class="btn btn--primary btn--wide" href="https://t.me/art1night" target="_blank" rel="noopener">Купить в Telegram</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="card launcher-download">
+    <div>
+      <h3>Скачать ArtLauncher</h3>
+      <p>Установщик или портативная версия — на странице последнего релиза. Windows 10 или новее.</p>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="https://github.com/Art1Night/artlauncher/releases/latest" target="_blank" rel="noopener">Последняя версия</a>
+      <a class="btn btn--ghost" href="https://github.com/Art1Night/artlauncher" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </section>
+
+  <p class="launcher-note">Лицензия приходит кодом в Telegram после оплаты. Код работает на двух компьютерах; перенос на новый ПК — раз в 30 дней через «Отвязать устройство».</p>
+
+  <div class="launcher-links">
+    <a href="https://github.com/Art1Night/artlauncher/blob/main/README.md" target="_blank" rel="noopener">Документация</a>
+    <a href="https://twitch.tv/art1night" target="_blank" rel="noopener">Twitch Art1Night</a>
+    <a href="https://discord.gg/eUhHUwq5Gh" target="_blank" rel="noopener">Discord сервера</a>
+    <a href="/">← На главную</a>
+  </div>
+</div>
+
+<script src="winter.js?v=1"></script>
+</body>
+</html>
