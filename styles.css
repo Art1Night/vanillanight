@@ -1108,3 +1108,6 @@ code {
 .announce h2 { margin: 0 0 8px; font-size: clamp(20px, 2.4vw, 26px); }
 .announce p { margin: 0 0 14px; max-width: 720px; color: var(--muted); font-size: 14px; line-height: 1.65; }
 .announce a { color: #fcd34d; }
+
+.staff-sep { display: flex; align-items: center; gap: 12px; margin: 26px 0 10px; color: var(--dim); font: 600 11px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; }
+.staff-sep::after { content: ""; flex: 1; height: 1px; background: var(--line); }
