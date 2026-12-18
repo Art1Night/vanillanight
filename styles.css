@@ -1175,3 +1175,8 @@ code {
 @media (prefers-reduced-motion: reduce) {
   .cursor-glow, .cursor-trail, .cursor-dot { display: none; }
 }
+
+/* Кастомный курсор-стрелка со свечением */
+@media (hover: hover) and (pointer: fine) {
+  html.winter, html.winter body { cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48ZGVmcz48ZmlsdGVyIGlkPSJnIiB4PSItNTAlIiB5PSItNTAlIiB3aWR0aD0iMjAwJSIgaGVpZ2h0PSIyMDAlIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMCIgc3RkRGV2aWF0aW9uPSIxLjIiIGZsb29kLWNvbG9yPSIjOGZkOGZmIiBmbG9vZC1vcGFjaXR5PSIuOSIvPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjZykiPjxwYXRoIGQ9Ik00IDIgTDE4IDExIEwxMSAxMi41IEwxNC41IDE5IEwxMiAyMC41IEw4LjUgMTMuNSBMNCAxOCBaIiBmaWxsPSIjZWFmNmZmIiBzdHJva2U9IiMwYTE0MjYiIHN0cm9rZS13aWR0aD0iMSIvPjwvZz48L3N2Zz4=") 4 2, auto; }
+}
