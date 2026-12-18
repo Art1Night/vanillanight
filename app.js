@@ -471,7 +471,7 @@
     const el = $("#seasonDay");
     if (!el) return;
 
-    // 20.12.2026 14:00 по Москве (UTC+3)
+    // 20.12.2026 14:00 по Москве (UTC+3) — старт 5 сезона
     const start = Date.UTC(2026, 11, 20, 11, 0, 0);
 
     function plural(n, one, few, many) {
@@ -485,19 +485,13 @@
     function update() {
       const diff = start - Date.now();
       if (diff > 0) {
-        const days = Math.ceil(diff / 86400000);
-        if (days > 1) {
-          el.textContent = "старт через " + days + " " + plural(days, "день", "дня", "дней");
-        } else {
-          const hours = Math.max(1, Math.ceil(diff / 3600000));
-          el.textContent = "старт через " + hours + " " + plural(hours, "час", "часа", "часов");
-        }
-      } else {
-        const days = Math.max(0, Math.floor((Date.now() - start) / 86400000));
-        el.textContent = days === 0
-          ? "день вайпа"
-          : days + " " + plural(days, "день", "дня", "дней") + " с вайпа";
+        el.textContent = "день вайпа";
+        return;
       }
+      const days = Math.max(0, Math.floor((Date.now() - start) / 86400000));
+      el.textContent = days === 0
+        ? "день вайпа"
+        : days + " " + plural(days, "день", "дня", "дней") + " с вайпа";
     }
 
     update();
