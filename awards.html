@@ -38,6 +38,8 @@
 <link rel="stylesheet" href="winter.css">
 <style>
   .awards-page { width: min(1080px, 100% - 40px); margin: 0 auto; padding: 34px 0 80px; }
+  .crystal-layer { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 0; pointer-events: none; opacity: .85; }
+  .awards-page { position: relative; z-index: 1; }
   .awards-crystals { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
   .awards-corner { position: absolute; width: 430px; height: 430px; opacity: .5; }
   .awards-corner--tl { top: -80px; left: -90px; }
@@ -237,6 +239,8 @@
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
+<iframe class="crystal-layer" src="img/crystals/layer.html" aria-hidden="true" tabindex="-1"></iframe>
+
 <div class="awards-crystals" aria-hidden="true">
   <div class="awards-corner awards-corner--tl"><span></span><span></span><span></span></div>
   <div class="awards-corner awards-corner--tr"><span></span><span></span><span></span></div>
@@ -287,13 +291,13 @@
     <span>Номинаций: <b id="awardsNomCount">—</b></span>
     <span>Кандидатов: <b id="awardsCandCount">—</b></span>
     <span>Ваших голосов: <b id="awardsVoteCount">—</b></span>
-    <span>До: <b>26 декабря 2026, 23:59 МСК</b></span>
+    <span>Итоги: <b>19 декабря 2026</b></span>
   </div>
 
   <div class="awards-how">
     <div><b>01</b><span>Войди через Discord</span></div>
     <div><b>02</b><span>Выбери кандидата в каждой номинации</span></div>
-    <div><b>03</b><span>Итоги откроются после закрытия</span></div>
+    <div><b>03</b><span>Итоги откроются завтра, 19 декабря</span></div>
   </div>
 
   <div class="awards-list" id="awardsList">
@@ -322,7 +326,7 @@
     </form>
   </section>
 
-  <p class="awards-note">Голосование честное: один Discord-аккаунт = один голос в номинации. Можно изменить голос до закрытия. Если кандидат не отображается — обнови страницу после добавления.</p>
+  <p class="awards-note">Голосование честное: один Discord-аккаунт = один голос в номинации. Можно изменить голос до закрытия. Если кандидат не отображается — обнови страницу после добавления. <a href="season-5.html">Сезон 5 стартует 20 декабря →</a></p>
 
   <div class="awards-motion">
     <button class="btn btn--ghost" id="awardsMotion" type="button">Выключить анимации</button>
