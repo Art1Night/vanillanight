@@ -639,8 +639,6 @@
   /* --------------------------- Анимация курсора --------------------------- */
 
   (function cursorTrail() {
-    if (reduceMotion) return;
-    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
 
     const glow = document.createElement("div");
     glow.className = "cursor-glow";
