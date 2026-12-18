@@ -636,6 +636,70 @@
 
   /* ------------------------------- Старт ------------------------------- */
 
+  /* --------------------------- Анимация курсора --------------------------- */
+
+  (function cursorTrail() {
+    if (reduceMotion) return;
+    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+
+    const glow = document.createElement("div");
+    glow.className = "cursor-glow";
+    const dot = document.createElement("div");
+    dot.className = "cursor-dot";
+    document.body.appendChild(glow);
+    document.body.appendChild(dot);
+
+    let x = -100, y = -100, gx = -100, gy = -100;
+
+    window.addEventListener("pointermove", (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      dot.style.opacity = "1";
+      glow.style.opacity = "1";
+    }, { passive: true });
+    window.addEventListener("pointerleave", () => {
+      dot.style.opacity = "0";
+      glow.style.opacity = "0";
+    });
+    window.addEventListener("pointerenter", () => {
+      dot.style.opacity = "1";
+      glow.style.opacity = "1";
+    });
+
+    // нажимаем — «вспышка»
+    window.addEventListener("pointerdown", () => {
+      glow.style.width = "54px";
+      glow.style.height = "54px";
+    });
+    window.addEventListener("pointerup", () => {
+      glow.style.width = "34px";
+      glow.style.height = "34px";
+    });
+
+    // наводимся на ссылки/кнопки — увеличиваем свечение
+    document.addEventListener("pointerover", (e) => {
+      const t = e.target;
+      if (t && t.closest && t.closest("a, button, summary, .card, .tab, .chip, .ip")) {
+        glow.style.background = "radial-gradient(circle, rgba(190, 230, 255, .75), rgba(190, 230, 255, 0) 70%)";
+      }
+    });
+    document.addEventListener("pointerout", (e) => {
+      const t = e.target;
+      if (t && t.closest && t.closest("a, button, summary, .card, .tab, .chip, .ip")) {
+        glow.style.background = "radial-gradient(circle, rgba(143, 216, 255, .55), rgba(143, 216, 255, 0) 68%)";
+      }
+    });
+
+    function frame() {
+      gx += (x - gx) * 0.16;
+      gy += (y - gy) * 0.16;
+      dot.style.transform = "translate(" + x + "px, " + y + "px) translate(-50%, -50%)";
+      glow.style.transform = "translate(" + gx + "px, " + gy + "px) translate(-50%, -50%)";
+      window.requestAnimationFrame(frame);
+    }
+    frame();
+  })();
+
   show(currentId(), { scroll: false });
   refreshStatus();
   setInterval(refreshStatus, 60000);
