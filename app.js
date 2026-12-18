@@ -687,27 +687,27 @@
     });
 
     window.addEventListener("pointerdown", () => {
-      ring.style.width = "44px";
-      ring.style.height = "44px";
+      ring.style.width = "32px";
+      ring.style.height = "32px";
     });
     window.addEventListener("pointerup", () => {
-      ring.style.width = "30px";
-      ring.style.height = "30px";
+      ring.style.width = "22px";
+      ring.style.height = "22px";
     });
 
     document.addEventListener("pointerover", (e) => {
       const t = e.target;
       if (t && t.closest && t.closest("a, button, summary, .card, .tab, .chip, .ip")) {
-        ring.style.width = "44px";
-        ring.style.height = "44px";
+        ring.style.width = "32px";
+        ring.style.height = "32px";
         ring.style.borderColor = "rgba(210, 240, 255, 1)";
       }
     });
     document.addEventListener("pointerout", (e) => {
       const t = e.target;
       if (t && t.closest && t.closest("a, button, summary, .card, .tab, .chip, .ip")) {
-        ring.style.width = "30px";
-        ring.style.height = "30px";
+        ring.style.width = "22px";
+        ring.style.height = "22px";
         ring.style.borderColor = "rgba(191, 233, 255, .9)";
       }
     });
