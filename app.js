@@ -662,7 +662,10 @@
       trail.push({ el, x: -100, y: -100 });
     }
 
-    let x = -100, y = -100, gx = -100, gy = -100, rx = -100, ry = -100, visible = false;
+    let x = window.innerWidth / 2, y = window.innerHeight / 2, gx = x, gy = y, rx = x, ry = y, visible = true;
+    dot.style.opacity = "1";
+    glow.style.opacity = "1";
+    ring.style.opacity = "1";
 
     window.addEventListener("pointermove", (e) => {
       x = e.clientX;
