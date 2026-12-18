@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Итоги премии VanillaNight · Сезон 4</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05070f;
+    --panel: #0b1124;
+    --ink: #eef1ff;
+    --muted: #9aa4c7;
+    --dim: #6b7599;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --mint: #3dffa0;
+    --gold: #fbbf24;
+    --line: rgba(143, 216, 255, .14);
+    --display: "Unbounded", "Arial Black", sans-serif;
+    --font: "Inter", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font: 400 16px/1.6 var(--font); -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(900px 600px at 20% -10%, rgba(167, 139, 250, .18), transparent 62%),
+      radial-gradient(760px 520px at 88% 0%, rgba(56, 189, 248, .13), transparent 60%),
+      radial-gradient(820px 700px at 50% 112%, rgba(61, 255, 160, .07), transparent 64%),
+      linear-gradient(180deg, #05070f 0%, #080b18 45%, #05070f 100%);
+  }
+  a { color: var(--cyan); }
+  .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+
+  /* Шапка */
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
+  .brand img { width: 38px; height: 38px; border-radius: 10px; }
+  .brand strong { display: block; font: 600 16px/1.1 var(--display); }
+  .brand small { display: block; margin-top: 3px; color: var(--cyan); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .head__links { display: flex; align-items: center; gap: 16px; font-size: 13px; }
+  .head__links a { color: var(--muted); text-decoration: none; }
+  .head__links a:hover { color: var(--ink); }
+  .chip { padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--cyan); font: 600 10.5px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 54px 0 14px; }
+  .hero__kicker { display: inline-block; color: var(--cyan); font: 600 11px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; margin-bottom: 14px; }
+  .hero h1 { margin: 0 0 12px; font: 700 clamp(34px, 5vw, 56px)/1.03 var(--display); }
+  .hero h1 em { color: var(--cyan); font-style: normal; }
+  .hero p { margin: 0 auto; max-width: 620px; color: var(--muted); font-size: 15px; line-height: 1.65; }
+  .hero__stat { display: inline-flex; gap: 10px; margin-top: 18px; }
+  .stat { padding: 9px 15px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, .02); color: var(--muted); font-size: 12.5px; }
+  .stat b { color: var(--ink); }
+
+  /* Слайдер */
+  .slider { position: relative; margin: 34px 0 0; display: grid; place-items: center; }
+  .slide { grid-area: 1 / 1; width: 100%; max-width: 560px; display: none; }
+  .slide.is-active { display: block; animation: in .35s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .slide__btn { position: relative; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .slide__num { color: var(--cyan); font: 700 64px/1 var(--display); letter-spacing: .02em; opacity: .9; }
+  .slide__title { margin: 0; font: 700 34px/1.05 var(--display); letter-spacing: .06em; text-transform: uppercase; color: transparent; background: linear-gradient(180deg, #c4b5fd, #38bdf8); -webkit-background-clip: text; background-clip: text; }
+  .slide__sub { color: var(--muted); font-size: 12.5px; letter-spacing: .02em; }
+  .slide__hint { color: var(--dim); font-size: 11.5px; margin-top: 2px; }
+  .slide__btn:hover .slide__hint { color: var(--cyan); }
+
+  .nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 8px; }
+  .arrow { width: 46px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, .03); color: var(--ink); font-size: 20px; cursor: pointer; transition: background .18s, border-color .18s, transform .18s; }
+  .arrow:hover { background: rgba(56, 189, 248, .14); border-color: rgba(56, 189, 248, .4); transform: translateY(-1px); }
+  .arrow:disabled { opacity: .3; cursor: default; transform: none; }
+  .counter { color: var(--cyan); font: 600 15px/1 ui-monospace, Consolas, monospace; letter-spacing: .14em; }
+
+  /* Итоги */
+  .details { margin-top: 28px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .01)), rgba(10, 14, 31, .6); display: none; }
+  .details.is-open { display: block; animation: in .3s ease both; }
+  .details__head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .details__title { margin: 0; font: 600 22px/1.2 var(--display); }
+  .details__close { border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--muted); border-radius: 8px; padding: 7px 10px; font: 500 12px var(--font); cursor: pointer; }
+  .details__close:hover { color: var(--ink); }
+
+  .winner { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-bottom: 14px; border: 1px solid rgba(251, 191, 36, .3); border-radius: 12px; background: linear-gradient(100deg, rgba(251, 191, 36, .09), rgba(251, 191, 36, .02)); }
+  .winner__crown { font-size: 20px; }
+  .winner__body { min-width: 0; flex: 1; }
+  .winner__tag { display: block; color: #fcd34d; font: 600 10px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; }
+  .winner__name { display: block; font: 600 21px/1.15 var(--display); }
+  .winner__pct { color: var(--muted); font-size: 12.5px; }
+
+  .row { display: grid; grid-template-columns: 26px 1fr 66px; gap: 10px; align-items: center; padding: 9px 0; }
+  .row + .row { border-top: 1px dashed rgba(143, 216, 255, .1); }
+  .row__place { color: var(--dim); font: 500 11px/1 ui-monospace, Consolas, monospace; text-align: right; }
+  .row__name { color: var(--ink); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row__bar { height: 6px; margin-top: 5px; border-radius: 99px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+  .row__bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #38bdf8, #a78bfa); }
+  .row__pct { color: #dff4ff; font: 600 12px/1 ui-monospace, Consolas, monospace; text-align: right; }
+  .row--win .row__bar span { background: linear-gradient(90deg, #fbbf24, #fcd34d); }
+  .row--win .row__name { font-weight: 600; }
+
+  .cert { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(143, 216, 255, .08); }
+  .cert__note { color: var(--dim); font-size: 11.5px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border: 1px solid transparent; border-radius: 10px; font: 600 13px/1.2 var(--font); text-decoration: none; cursor: pointer; }
+  .btn--primary { background: linear-gradient(90deg, #a78bfa, #38bdf8); color: #051018; }
+  .btn--ghost { border-color: var(--line); color: var(--muted); background: rgba(255, 255, 255, .02); }
+  .btn--ghost:hover { color: var(--ink); }
+
+  .foot { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; padding: 22px 0 60px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 620px) {
+    .wrap { width: calc(100% - 28px); }
+    .hero { padding-top: 38px; }
+    .slide__num { font-size: 46px; }
+    .slide__title { font-size: 24px; }
+    .details { padding: 16px; }
+    .arrow { width: 40px; height: 38px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <a class="brand" href="index.html">
+      <img src="img/logo.png" alt="">
+      <span>
+        <strong>VanillaNight</strong>
+        <small>итоги премии</small>
+      </span>
+    </a>
+    <div class="head__links">
+      <span class="chip">Сезон 4</span>
+      <a href="index.html">← На сайт</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="hero__kicker">Сезон 4 · премия сообщества</span>
+    <h1>Итоги<br><em>Премии VanillaNight</em></h1>
+    <p>Листай номинации стрелками или клавишами ← →. Нажми на карточку, чтобы открыть победителя, топ-3 и сертификат.</p>
+    <div class="hero__stat"><span class="stat">Всего голосов: <b id="statVotes">—</b></span></div>
+    <p id="resultsWarn" style="margin:16px auto 0;max-width:560px;padding:10px 14px;border:1px solid rgba(251,191,36,.35);border-radius:10px;background:rgba(251,191,36,.06);color:#fcd34d;font-size:12.5px" hidden>Голосование закрывается 19 декабря — цифры предварительные и могут измениться.</p>
+  </section>
+
+  <section class="slider" id="stage" aria-label="Номинации премии">
+    <div id="slides"></div>
+    <div class="nav">
+      <button class="arrow" id="prev" type="button" aria-label="Предыдущая номинация">‹</button>
+      <span class="counter" id="counter">01 / 07</span>
+      <button class="arrow" id="next" type="button" aria-label="Следующая номинация">›</button>
+    </div>
+  </section>
+
+  <section class="details" id="details"></section>
+
+  <footer class="foot">
+    <a class="btn btn--ghost" href="index.html">← На сайт</a>
+    <a class="btn btn--primary" href="awards.html">Страница премии</a>
+  </footer>
+</div>
+
+<script src="results.js"></script>
+</body>
+</html>
