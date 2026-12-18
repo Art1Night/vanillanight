@@ -1177,12 +1177,6 @@ code {
   background: #fff;
   box-shadow: 0 0 12px rgba(191, 233, 255, 1);
 }
-@media (hover: none), (pointer: coarse) {
-  .cursor-ring, .cursor-glow, .cursor-trail, .cursor-dot { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cursor-ring, .cursor-glow, .cursor-trail, .cursor-dot { display: none; }
-}
 
 /* Кастомный курсор-стрелка со свечением */
 @media (hover: hover) and (pointer: fine) {
