@@ -1,27 +1,12 @@
 /* Зимнее оформление VanillaNight */
 html.winter body::before {
   background:
-    linear-gradient(115deg,
-      rgba(56, 189, 248, .13) 0%,
-      rgba(99, 102, 241, .10) 22%,
-      rgba(167, 139, 250, .13) 46%,
-      rgba(125, 211, 252, .10) 68%,
-      rgba(61, 255, 160, .06) 86%,
-      rgba(56, 189, 248, .13) 100%),
     radial-gradient(900px 620px at 10% -10%, rgba(56, 189, 248, .18), transparent 62%),
     radial-gradient(760px 520px at 92% -4%, rgba(167, 139, 250, .14), transparent 60%),
     radial-gradient(820px 720px at 50% 112%, rgba(125, 211, 252, .10), transparent 64%),
     linear-gradient(180deg, #04060d 0%, #071120 48%, #04060d 100%);
-  background-size: 300% 300%, auto, auto, auto, auto;
-  background-position: 0% 50%, 0 0, 0 0, 0 0, 0 0;
-  animation: vnAuroraShift 26s ease-in-out infinite alternate;
 }
 
-@keyframes vnAuroraShift {
-  0% { background-position: 0% 50%, 0 0, 0 0, 0 0, 0 0; }
-  50% { background-position: 100% 50%, 0 0, 0 0, 0 0, 0 0; }
-  100% { background-position: 0% 50%, 0 0, 0 0, 0 0, 0 0; }
-}
 
 html.winter .site-head {
   border-bottom-color: rgba(125, 211, 252, .18);
@@ -200,6 +185,3 @@ html.winter .awards-page {
 }
 
 
-@media (prefers-reduced-motion: reduce) {
-  html.winter body::before { animation: none; }
-}
