@@ -1112,3 +1112,53 @@ code {
 .staff-sep { display: flex; align-items: center; gap: 12px; margin: 26px 0 10px; color: var(--dim); font: 600 11px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; }
 .staff-sep::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
+
+/* ============================ Зимний декор ============================ */
+.hero { overflow: hidden; }
+.hero__snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .8; }
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 120px;
+  background: linear-gradient(180deg, transparent, rgba(4, 6, 13, .85));
+  pointer-events: none;
+  z-index: 0;
+}
+.section-head {
+  position: relative;
+  padding-left: 56px;
+}
+.section-head::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 38px;
+  height: 38px;
+  background: url("img/flake.svg") center / contain no-repeat;
+  opacity: .45;
+  filter: drop-shadow(0 0 12px rgba(125, 211, 252, .35));
+}
+.block { position: relative; }
+.feature, .step, .price, .acc, .server-card {
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.feature:hover, .step:hover {
+  transform: translateY(-3px);
+  border-color: rgba(125, 211, 252, .38);
+  box-shadow: 0 22px 46px -24px rgba(56, 189, 248, .35);
+}
+.block::before {
+  content: "";
+  position: absolute;
+  inset: -40px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(143, 216, 255, .22), transparent);
+  pointer-events: none;
+}
+@media (max-width: 620px) {
+  .section-head { padding-left: 44px; }
+  .section-head::before { width: 30px; height: 30px; }
+  .hero__snow { opacity: .5; }
+}
