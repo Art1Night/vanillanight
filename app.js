@@ -644,26 +644,27 @@
 
     const glow = document.createElement("div");
     glow.className = "cursor-glow";
+    const ring = document.createElement("div");
+    ring.className = "cursor-ring";
     const dot = document.createElement("div");
     dot.className = "cursor-dot";
     document.body.appendChild(glow);
+    document.body.appendChild(ring);
     document.body.appendChild(dot);
 
-    // 6 точек шлейфа, которые догоняют курсор с разной задержкой
     const trail = [];
     for (let i = 0; i < 6; i++) {
       const el = document.createElement("div");
       el.className = "cursor-trail";
-      const size = 6 - i * 0.7;          // 6, 5.3, ... 2.5 px
-      const op = 0.55 - i * 0.08;
+      const size = 6 - i * 0.7;
       el.style.width = size + "px";
       el.style.height = size + "px";
-      el.style.opacity = String(Math.max(0.08, op));
+      el.style.opacity = String(Math.max(0.08, 0.55 - i * 0.08));
       document.body.appendChild(el);
       trail.push({ el, x: -100, y: -100 });
     }
 
-    let x = -100, y = -100, gx = -100, gy = -100, visible = false;
+    let x = -100, y = -100, gx = -100, gy = -100, rx = -100, ry = -100, visible = false;
 
     window.addEventListener("pointermove", (e) => {
       x = e.clientX;
@@ -672,6 +673,7 @@
         visible = true;
         dot.style.opacity = "1";
         glow.style.opacity = "1";
+        ring.style.opacity = "1";
         trail.forEach((t) => (t.el.style.opacity = "0.45"));
       }
     }, { passive: true });
@@ -679,43 +681,49 @@
       visible = false;
       dot.style.opacity = "0";
       glow.style.opacity = "0";
+      ring.style.opacity = "0";
       trail.forEach((t) => (t.el.style.opacity = "0"));
     });
 
-    // клик — вспышка ореола
     window.addEventListener("pointerdown", () => {
-      glow.style.width = "70px";
-      glow.style.height = "70px";
+      ring.style.width = "44px";
+      ring.style.height = "44px";
     });
     window.addEventListener("pointerup", () => {
-      glow.style.width = "46px";
-      glow.style.height = "46px";
+      ring.style.width = "30px";
+      ring.style.height = "30px";
     });
 
-    // наведение на интерактив — сияние ярче
     document.addEventListener("pointerover", (e) => {
       const t = e.target;
       if (t && t.closest && t.closest("a, button, summary, .card, .tab, .chip, .ip")) {
-        glow.style.background = "radial-gradient(circle, rgba(210, 240, 255, .8), rgba(210, 240, 255, 0) 70%)";
+        ring.style.width = "44px";
+        ring.style.height = "44px";
+        ring.style.borderColor = "rgba(210, 240, 255, 1)";
       }
     });
     document.addEventListener("pointerout", (e) => {
       const t = e.target;
       if (t && t.closest && t.closest("a, button, summary, .card, .tab, .chip, .ip")) {
-        glow.style.background = "radial-gradient(circle, rgba(143, 216, 255, .55), rgba(143, 216, 255, 0) 68%)";
+        ring.style.width = "30px";
+        ring.style.height = "30px";
+        ring.style.borderColor = "rgba(191, 233, 255, .9)";
       }
     });
 
     function frame() {
-      gx += (x - gx) * 0.18;
-      gy += (y - gy) * 0.18;
+      gx += (x - gx) * 0.12;
+      gy += (y - gy) * 0.12;
+      rx += (x - rx) * 0.22;
+      ry += (y - ry) * 0.22;
       dot.style.transform = "translate(" + x + "px, " + y + "px) translate(-50%, -50%)";
+      ring.style.transform = "translate(" + rx + "px, " + ry + "px) translate(-50%, -50%)";
       glow.style.transform = "translate(" + gx + "px, " + gy + "px) translate(-50%, -50%)";
 
       let px = x, py = y;
       for (const t of trail) {
-        t.x += (px - t.x) * 0.28;
-        t.y += (py - t.y) * 0.28;
+        t.x += (px - t.x) * 0.25;
+        t.y += (py - t.y) * 0.25;
         t.el.style.transform = "translate(" + t.x + "px, " + t.y + "px) translate(-50%, -50%)";
         px = t.x;
         py = t.y;
