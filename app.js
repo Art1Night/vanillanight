@@ -256,7 +256,7 @@
       ctx.globalAlpha = 1;
 
       /* спавн: примерно раз в 3–5 секунд */
-      if (!reduceMotion && Math.random() < 0.011 && meteors.length < 3) spawnMeteor();
+      if (!reduceMotion && Math.random() < 0.002 && meteors.length < 3) spawnMeteor();
 
       /* метеоры */
       for (let i = meteors.length - 1; i >= 0; i--) {
@@ -502,7 +502,7 @@
       }
       ctx.globalAlpha = 1;
 
-      if (!reduceMotion && Math.random() < 0.014 && meteors.length < 3) spawnMeteor();
+      if (!reduceMotion && Math.random() < 0.003 && meteors.length < 3) spawnMeteor();
 
       for (let i = meteors.length - 1; i >= 0; i--) {
         const m = meteors[i];
@@ -649,38 +649,54 @@
     document.body.appendChild(glow);
     document.body.appendChild(dot);
 
-    let x = -100, y = -100, gx = -100, gy = -100;
+    // 6 точек шлейфа, которые догоняют курсор с разной задержкой
+    const trail = [];
+    for (let i = 0; i < 6; i++) {
+      const el = document.createElement("div");
+      el.className = "cursor-trail";
+      const size = 6 - i * 0.7;          // 6, 5.3, ... 2.5 px
+      const op = 0.55 - i * 0.08;
+      el.style.width = size + "px";
+      el.style.height = size + "px";
+      el.style.opacity = String(Math.max(0.08, op));
+      document.body.appendChild(el);
+      trail.push({ el, x: -100, y: -100 });
+    }
+
+    let x = -100, y = -100, gx = -100, gy = -100, visible = false;
 
     window.addEventListener("pointermove", (e) => {
       x = e.clientX;
       y = e.clientY;
-      dot.style.opacity = "1";
-      glow.style.opacity = "1";
+      if (!visible) {
+        visible = true;
+        dot.style.opacity = "1";
+        glow.style.opacity = "1";
+        trail.forEach((t) => (t.el.style.opacity = "0.45"));
+      }
     }, { passive: true });
     window.addEventListener("pointerleave", () => {
+      visible = false;
       dot.style.opacity = "0";
       glow.style.opacity = "0";
-    });
-    window.addEventListener("pointerenter", () => {
-      dot.style.opacity = "1";
-      glow.style.opacity = "1";
+      trail.forEach((t) => (t.el.style.opacity = "0"));
     });
 
-    // нажимаем — «вспышка»
+    // клик — вспышка ореола
     window.addEventListener("pointerdown", () => {
-      glow.style.width = "54px";
-      glow.style.height = "54px";
+      glow.style.width = "70px";
+      glow.style.height = "70px";
     });
     window.addEventListener("pointerup", () => {
-      glow.style.width = "34px";
-      glow.style.height = "34px";
+      glow.style.width = "46px";
+      glow.style.height = "46px";
     });
 
-    // наводимся на ссылки/кнопки — увеличиваем свечение
+    // наведение на интерактив — сияние ярче
     document.addEventListener("pointerover", (e) => {
       const t = e.target;
       if (t && t.closest && t.closest("a, button, summary, .card, .tab, .chip, .ip")) {
-        glow.style.background = "radial-gradient(circle, rgba(190, 230, 255, .75), rgba(190, 230, 255, 0) 70%)";
+        glow.style.background = "radial-gradient(circle, rgba(210, 240, 255, .8), rgba(210, 240, 255, 0) 70%)";
       }
     });
     document.addEventListener("pointerout", (e) => {
@@ -691,10 +707,19 @@
     });
 
     function frame() {
-      gx += (x - gx) * 0.16;
-      gy += (y - gy) * 0.16;
+      gx += (x - gx) * 0.18;
+      gy += (y - gy) * 0.18;
       dot.style.transform = "translate(" + x + "px, " + y + "px) translate(-50%, -50%)";
       glow.style.transform = "translate(" + gx + "px, " + gy + "px) translate(-50%, -50%)";
+
+      let px = x, py = y;
+      for (const t of trail) {
+        t.x += (px - t.x) * 0.28;
+        t.y += (py - t.y) * 0.28;
+        t.el.style.transform = "translate(" + t.x + "px, " + t.y + "px) translate(-50%, -50%)";
+        px = t.x;
+        py = t.y;
+      }
       window.requestAnimationFrame(frame);
     }
     frame();
