@@ -1178,9 +1178,11 @@ code {
   box-shadow: 0 0 12px rgba(191, 233, 255, 1);
 }
 
-/* Кастомный курсор-стрелка со свечением */
+
+/* Скрыть системный курсор — остаются только кольцо и шлейф */
 @media (hover: hover) and (pointer: fine) {
   html.winter, html.winter body,
   html.winter a, html.winter button, html.winter summary, html.winter .tab, html.winter .chip, html.winter .ip,
-  html.winter label, html.winter input, html.winter textarea, html.winter select { cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48ZGVmcz48ZmlsdGVyIGlkPSJnIiB4PSItNTAlIiB5PSItNTAlIiB3aWR0aD0iMjAwJSIgaGVpZ2h0PSIyMDAlIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMCIgc3RkRGV2aWF0aW9uPSIxLjIiIGZsb29kLWNvbG9yPSIjOGZkOGZmIiBmbG9vZC1vcGFjaXR5PSIuOSIvPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjZykiPjxwYXRoIGQ9Ik00IDIgTDE4IDExIEwxMSAxMi41IEwxNC41IDE5IEwxMiAyMC41IEw4LjUgMTMuNSBMNCAxOCBaIiBmaWxsPSIjZWFmNmZmIiBzdHJva2U9IiMwYTE0MjYiIHN0cm9rZS13aWR0aD0iMSIvPjwvZz48L3N2Zz4=") 4 2, auto; }
+  html.winter label, html.winter input, html.winter textarea, html.winter select,
+  html.winter * { cursor: none !important; }
 }
