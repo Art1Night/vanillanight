@@ -181,15 +181,44 @@
     let height = 0;
     let points = [];
     const meteors = [];
+    const sparks = [];
 
+    /* Метеор: яркая головка, огненный хвост из нескольких слоёв, искры и вспышка. */
     function spawnMeteor() {
+      const fromLeft = Math.random() < 0.5;
+      const sx = fromLeft ? width * (0.05 + Math.random() * 0.35) : width * (0.6 + Math.random() * 0.35);
+      const sy = height * (0.0 + Math.random() * 0.25);
+      const speed = 9 + Math.random() * 7;                 // px за кадр
+      const angle = fromLeft
+        ? (0.55 + Math.random() * 0.35)                   // вниз-вправо
+        : (Math.PI - 0.55 - Math.random() * 0.35);        // вниз-влево
       meteors.push({
-        x: width * (0.15 + Math.random() * 0.75),
-        y: height * (0.05 + Math.random() * 0.35),
-        vx: -(2.2 + Math.random() * 2.2),
-        vy: 1 + Math.random() * 1.4,
+        x: sx,
+        y: sy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
         life: 1,
+        hit: false,
+        size: 2.2 + Math.random() * 1.6,
       });
+    }
+
+    function burst(x, y) {
+      // вспышка + разлёт искр в точке входа в атмосферу
+      sparks.push({ x, y, r: 6, grow: 3.2, life: 1, kind: "flash" });
+      const n = 14 + Math.floor(Math.random() * 8);
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 1.5 + Math.random() * 5;
+        sparks.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp + 1.2,
+          r: 0.8 + Math.random() * 1.6,
+          life: 1,
+          kind: "spark",
+        });
+      }
     }
 
     function build() {
@@ -214,9 +243,11 @@
 
     function draw(time) {
       ctx.clearRect(0, 0, width, height);
+
+      /* звёзды */
       ctx.fillStyle = "#cfd8ff";
       for (const p of points) {
-        const twinkle = 0.5 + 0.5 * Math.sin(time / 2400 * p.speed + p.phase);
+        const twinkle = 0.5 + 0.5 * Math.sin((time / 2400) * p.speed + p.phase);
         ctx.globalAlpha = 0.18 + 0.55 * twinkle;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -224,28 +255,102 @@
       }
       ctx.globalAlpha = 1;
 
-      if (!reduceMotion && Math.random() < 0.002) spawnMeteor();
+      /* спавн: примерно раз в 3–5 секунд */
+      if (!reduceMotion && Math.random() < 0.011 && meteors.length < 3) spawnMeteor();
 
+      /* метеоры */
       for (let i = meteors.length - 1; i >= 0; i--) {
         const m = meteors[i];
         m.x += m.vx;
         m.y += m.vy;
-        m.life -= 0.012;
-        if (m.life <= 0 || m.x < -200 || m.y > height + 200) {
+        m.life -= 0.006;
+
+        /* при входе в атмосферу — вспышка и искры */
+        if (!m.hit && m.y > height * 0.32) {
+          m.hit = true;
+          burst(m.x, m.y);
+        }
+
+        if (m.life <= 0 || m.x < -300 || m.x > width + 300 || m.y > height + 260) {
           meteors.splice(i, 1);
           continue;
         }
-        const tailX = m.x - m.vx * 10;
-        const tailY = m.y - m.vy * 10;
-        const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
-        grad.addColorStop(0, "rgba(226, 234, 255, " + (0.7 * m.life).toFixed(3) + ")");
-        grad.addColorStop(1, "rgba(226, 234, 255, 0)");
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.2;
+
+        const dirx = -m.vx;
+        const diry = -m.vy;
+        const len = Math.hypot(dirx, diry) || 1;
+        const tailLen = 150 + 90 * m.life;
+        const tx = m.x + (dirx / len) * tailLen;
+        const ty = m.y + (diry / len) * tailLen;
+
+        /* длинный огненный хвост: три слоя */
+        const layers = [
+          { w: m.size * 7.5, a: 0.10, c: "180, 220, 255" },   // широкое свечение
+          { w: m.size * 3.0, a: 0.22, c: "205, 235, 255" },   // средний слой
+          { w: m.size * 1.2, a: 0.75, c: "245, 252, 255" },   // ядро
+        ];
+        for (const L of layers) {
+          const g = ctx.createLinearGradient(m.x, m.y, tx, ty);
+          g.addColorStop(0, "rgba(" + L.c + ", " + (L.a * m.life).toFixed(3) + ")");
+          g.addColorStop(0.55, "rgba(" + L.c + ", " + (L.a * m.life * 0.45).toFixed(3) + ")");
+          g.addColorStop(1, "rgba(" + L.c + ", 0)");
+          ctx.strokeStyle = g;
+          ctx.lineWidth = L.w;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+        }
+
+        /* головка метеора: яркий шар + ореол */
+        const headGrad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.size * 9);
+        headGrad.addColorStop(0, "rgba(255, 255, 255, " + (0.95 * m.life).toFixed(3) + ")");
+        headGrad.addColorStop(0.25, "rgba(190, 230, 255, " + (0.55 * m.life).toFixed(3) + ")");
+        headGrad.addColorStop(1, "rgba(140, 200, 255, 0)");
+        ctx.fillStyle = headGrad;
         ctx.beginPath();
-        ctx.moveTo(m.x, m.y);
-        ctx.lineTo(tailX, tailY);
-        ctx.stroke();
+        ctx.arc(m.x, m.y, m.size * 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255, 255, 255, " + (0.95 * m.life).toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        /* маленькие искры-крошки вдоль хвоста */
+        for (let k = 1; k <= 3; k++) {
+          const t = k / 4;
+          const sx = m.x + (dirx / len) * tailLen * t + (Math.random() - 0.5) * 10;
+          const sy = m.y + (diry / len) * tailLen * t + (Math.random() - 0.5) * 10;
+          ctx.fillStyle = "rgba(220, 240, 255, " + (0.5 * m.life).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(sx, sy, 1 + Math.random() * 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      /* искры и вспышки */
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        if (p.kind === "flash") {
+          p.r += p.grow;
+          p.life -= 0.055;
+          ctx.fillStyle = "rgba(230, 245, 255, " + (0.28 * p.life).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.06;
+          p.life -= 0.016;
+          ctx.fillStyle = "rgba(220, 240, 255, " + (0.8 * p.life).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (p.life <= 0) sparks.splice(i, 1);
       }
     }
 
@@ -280,6 +385,7 @@
     let height = 0;
     let stars = [];
     const meteors = [];
+    const sparks = [];
     let mx = 0;
     let my = 0;
     let tx = 0;
@@ -288,14 +394,17 @@
 
     function build() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
+      const rect = hero.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.min(170, Math.max(70, Math.round((width * height) / 6500)));
-      const tints = ["#e6ebff", "#cfd8ff", "#a5f3fc", "#ddd6fe"];
+      const count = Math.min(230, Math.round((width * height) / 9000));
+      const tints = ["#e8f4ff", "#bfe4ff", "#a5f3fc", "#ddd6fe"];
       stars = Array.from({ length: count }, () => {
         const big = Math.random() < 0.14;
         return {
@@ -313,14 +422,41 @@
       });
     }
 
+    /* «Жёсткий» метеор: летит по диагонали сверху, яркая головка, огненный хвост, вспышка и искры. */
     function spawnMeteor() {
+      const fromLeft = Math.random() < 0.5;
+      const sx = fromLeft ? width * (0.02 + Math.random() * 0.3) : width * (0.68 + Math.random() * 0.3);
+      const sy = height * (0.02 + Math.random() * 0.22);
+      const speed = 9 + Math.random() * 8;
+      const angle = fromLeft
+        ? (0.5 + Math.random() * 0.4)
+        : (Math.PI - 0.5 - Math.random() * 0.4);
       meteors.push({
-        x: width * (0.55 + Math.random() * 0.45),
-        y: height * (0.05 + Math.random() * 0.35),
-        vx: -(5 + Math.random() * 4),
-        vy: 2.2 + Math.random() * 2,
+        x: sx,
+        y: sy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
         life: 1,
+        hit: false,
+        size: 2.4 + Math.random() * 1.8,
       });
+    }
+
+    function burst(x, y) {
+      sparks.push({ x, y, r: 5, grow: 3.4, life: 1, kind: "flash" });
+      const n = 16 + Math.floor(Math.random() * 10);
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 1.5 + Math.random() * 5;
+        sparks.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp + 1.2,
+          r: 0.8 + Math.random() * 1.6,
+          life: 1,
+          kind: "spark",
+        });
+      }
     }
 
     function draw(time) {
@@ -366,29 +502,99 @@
       }
       ctx.globalAlpha = 1;
 
-      if (!reduceMotion && Math.random() < 0.006) spawnMeteor();
+      if (!reduceMotion && Math.random() < 0.014 && meteors.length < 3) spawnMeteor();
 
       for (let i = meteors.length - 1; i >= 0; i--) {
         const m = meteors[i];
         m.x += m.vx;
         m.y += m.vy;
-        m.life -= 0.022;
-        if (m.life <= 0 || m.y > height + 40 || m.x < -80) {
+        m.life -= 0.007;
+
+        if (!m.hit && m.y > height * 0.35) {
+          m.hit = true;
+          burst(m.x, m.y);
+        }
+
+        if (m.life <= 0 || m.y > height + 80 || m.x < -260 || m.x > width + 260) {
           meteors.splice(i, 1);
           continue;
         }
-        const tailX = m.x - m.vx * 6;
-        const tailY = m.y - m.vy * 6;
-        const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
-        grad.addColorStop(0, "rgba(232, 240, 255, " + (0.85 * m.life).toFixed(3) + ")");
-        grad.addColorStop(1, "rgba(232, 240, 255, 0)");
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2;
+
+        const dirx = -m.vx;
+        const diry = -m.vy;
+        const len = Math.hypot(dirx, diry) || 1;
+        const tailLen = 170 + 100 * m.life;
+        const tx2 = m.x + (dirx / len) * tailLen;
+        const ty2 = m.y + (diry / len) * tailLen;
+
+        /* огненный хвост — три слоя */
+        const layers = [
+          { w: m.size * 8.0, a: 0.10, c: "170, 215, 255" },
+          { w: m.size * 3.2, a: 0.22, c: "200, 232, 255" },
+          { w: m.size * 1.25, a: 0.8, c: "245, 252, 255" },
+        ];
+        for (const L of layers) {
+          const grad = ctx.createLinearGradient(m.x, m.y, tx2, ty2);
+          grad.addColorStop(0, "rgba(" + L.c + ", " + (L.a * m.life).toFixed(3) + ")");
+          grad.addColorStop(0.55, "rgba(" + L.c + ", " + (L.a * m.life * 0.45).toFixed(3) + ")");
+          grad.addColorStop(1, "rgba(" + L.c + ", 0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = L.w;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tx2, ty2);
+          ctx.stroke();
+        }
+
+        /* головка: яркий шар + ореол */
+        const headGrad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.size * 10);
+        headGrad.addColorStop(0, "rgba(255, 255, 255, " + (0.97 * m.life).toFixed(3) + ")");
+        headGrad.addColorStop(0.25, "rgba(190, 230, 255, " + (0.6 * m.life).toFixed(3) + ")");
+        headGrad.addColorStop(1, "rgba(140, 200, 255, 0)");
+        ctx.fillStyle = headGrad;
         ctx.beginPath();
-        ctx.moveTo(m.x, m.y);
-        ctx.lineTo(tailX, tailY);
-        ctx.stroke();
+        ctx.arc(m.x, m.y, m.size * 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255, 255, 255, " + (0.97 * m.life).toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        /* искры-крошки вдоль хвоста */
+        for (let k = 1; k <= 4; k++) {
+          const t = k / 5;
+          const sx2 = m.x + (dirx / len) * tailLen * t + (Math.random() - 0.5) * 12;
+          const sy2 = m.y + (diry / len) * tailLen * t + (Math.random() - 0.5) * 12;
+          ctx.fillStyle = "rgba(220, 240, 255, " + (0.55 * m.life).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(sx2, sy2, 1 + Math.random() * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      /* искры и вспышки */
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        if (p.kind === "flash") {
+          p.r += p.grow;
+          p.life -= 0.055;
+          ctx.fillStyle = "rgba(230, 245, 255, " + (0.3 * p.life).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.06;
+          p.life -= 0.016;
+          ctx.fillStyle = "rgba(220, 240, 255, " + (0.8 * p.life).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (p.life <= 0) sparks.splice(i, 1);
       }
     }
 
@@ -426,76 +632,6 @@
         if (reduceMotion) draw(0);
       }, 160);
     });
-  })();
-
-  /* --------------------------- Появление блоков --------------------------- */
-
-  if (!reduceMotion && "IntersectionObserver" in window) {
-    const items = $$(".block, .cta-band, .price, .person, .mods, .media, .founder");
-    items.forEach((el) => el.classList.add("reveal"));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -50px 0px" }
-    );
-
-    items.forEach((el) => observer.observe(el));
-  }
-
-  /* --------------------------- Печать правил --------------------------- */
-
-  const reopened = [];
-  window.addEventListener("beforeprint", () => {
-    $$("details").forEach((d) => {
-      if (!d.open) {
-        d.open = true;
-        reopened.push(d);
-      }
-    });
-  });
-  window.addEventListener("afterprint", () => {
-    reopened.forEach((d) => (d.open = false));
-    reopened.length = 0;
-  });
-
-  /* ------------------------------- Сезон ------------------------------- */
-
-  (function seasonCounter() {
-    const el = $("#seasonDay");
-    if (!el) return;
-
-    // 20.12.2026 14:00 по Москве (UTC+3) — старт 5 сезона
-    const start = Date.UTC(2026, 11, 20, 11, 0, 0);
-
-    function plural(n, one, few, many) {
-      const n10 = n % 10;
-      const n100 = n % 100;
-      if (n10 === 1 && n100 !== 11) return one;
-      if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
-      return many;
-    }
-
-    function update() {
-      const diff = start - Date.now();
-      if (diff > 0) {
-        el.textContent = "день вайпа";
-        return;
-      }
-      const days = Math.max(0, Math.floor((Date.now() - start) / 86400000));
-      el.textContent = days === 0
-        ? "день вайпа"
-        : days + " " + plural(days, "день", "дня", "дней") + " с вайпа";
-    }
-
-    update();
-    setInterval(update, 60000);
   })();
 
   /* ------------------------------- Старт ------------------------------- */
