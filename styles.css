@@ -1143,7 +1143,8 @@ code {
   }
 
 
-/* Анимация курсора: светящийся шлейф */
+/* Анимация курсора: светящееся кольцо + шлейф */
+.cursor-ring,
 .cursor-glow,
 .cursor-trail,
 .cursor-dot {
@@ -1151,29 +1152,36 @@ code {
   top: 0;
   left: 0;
   pointer-events: none;
-  z-index: 9999;
+  z-index: 2147483647;
   border-radius: 50%;
   will-change: transform, opacity;
 }
 .cursor-glow {
-  width: 46px;
-  height: 46px;
-  background: radial-gradient(circle, rgba(143, 216, 255, .55), rgba(143, 216, 255, 0) 68%);
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, rgba(143, 216, 255, .45), rgba(143, 216, 255, 0) 65%);
+}
+.cursor-ring {
+  width: 30px;
+  height: 30px;
+  border: 2px solid rgba(191, 233, 255, .9);
+  box-shadow: 0 0 14px rgba(143, 216, 255, .8), inset 0 0 8px rgba(143, 216, 255, .5);
 }
 .cursor-trail {
   background: rgb(191, 233, 255);
+  box-shadow: 0 0 8px rgba(143, 216, 255, .8);
 }
 .cursor-dot {
-  width: 7px;
-  height: 7px;
-  background: #f4fbff;
-  box-shadow: 0 0 12px rgba(143, 216, 255, 1), 0 0 26px rgba(143, 216, 255, .6);
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  box-shadow: 0 0 12px rgba(191, 233, 255, 1);
 }
 @media (hover: none), (pointer: coarse) {
-  .cursor-glow, .cursor-trail, .cursor-dot { display: none; }
+  .cursor-ring, .cursor-glow, .cursor-trail, .cursor-dot { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cursor-glow, .cursor-trail, .cursor-dot { display: none; }
+  .cursor-ring, .cursor-glow, .cursor-trail, .cursor-dot { display: none; }
 }
 
 /* Кастомный курсор-стрелка со свечением */
