@@ -1102,3 +1102,9 @@ code {
   .acc__body { padding: 8px 0; }
   .rule, .acc__body p { color: #222; }
 }
+
+.announce { margin: 18px 0 0; padding: 22px 24px; border-color: rgba(251,191,36,.3); background: linear-gradient(120deg, rgba(251,191,36,.08), rgba(167,139,250,.05) 60%, transparent); }
+.announce__tag { display: block; margin-bottom: 8px; color: #fcd34d; font: 600 11px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; }
+.announce h2 { margin: 0 0 8px; font-size: clamp(20px, 2.4vw, 26px); }
+.announce p { margin: 0 0 14px; max-width: 720px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.announce a { color: #fcd34d; }
