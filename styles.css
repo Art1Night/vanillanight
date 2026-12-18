@@ -1129,17 +1129,7 @@ code {
   position: relative;
   padding-left: 56px;
 }
-.section-head::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 2px;
-  width: 38px;
-  height: 38px;
-  background: url("data:image/svg+xml,%3Csvg%20class%3D%22flake%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%20aria-hidden%3D%22true%22%20%3E%3Cg%20stroke%3D%22%23bfe9ff%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%20opacity%3D%221%22%3E%3Cpath%20d%3D%22M32%206v52M8%2019l48%2026M56%2019L8%2045%22%2F%3E%3Cpath%20d%3D%22M32%2016l-7-7M32%2016l7-7M32%2048l-7%207M32%2048l7%207M16%2027l-9-3M16%2027l-3%209M48%2037l9%203M48%2037l3-9M48%2027l9-3M48%2027l3%209M16%2037l-9%203M16%2037l-3-9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / contain no-repeat;
-  opacity: .85;
-  filter: drop-shadow(0 0 12px rgba(125, 211, 252, .5));
-}
+.section-flake { position: absolute; left: 0; top: 2px; width: 38px; height: 38px; opacity: .85; filter: drop-shadow(0 0 12px rgba(125, 211, 252, .5)); }
 .block { position: relative; }
 .feature, .step, .price, .acc, .server-card {
   transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
@@ -1159,6 +1149,6 @@ code {
 }
 @media (max-width: 620px) {
   .section-head { padding-left: 44px; }
-  .section-head::before { width: 30px; height: 30px; }
+  .section-flake { width: 30px; height: 30px; }
   .hero__snow { opacity: .5; }
 }
