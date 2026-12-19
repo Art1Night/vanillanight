@@ -511,22 +511,76 @@ code {
 
 .features {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+  grid-template-columns: repeat(6, 1fr);
   gap: 14px;
 }
-.feature { padding: 22px; }
+.feature {
+  position: relative;
+  padding: 22px 22px 24px;
+  grid-column: span 2;
+  overflow: hidden;
+}
+/* две широкие карточки формируют «акценты» секции */
+.feature--wide { grid-column: span 3; }
+.feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(260px 140px at 100% 0%, rgba(103, 232, 249, .10), transparent 70%);
+  pointer-events: none;
+}
+.feature > * { position: relative; }
+.feature__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
 .feature__ico {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  margin-bottom: 15px;
-  font-size: 19px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(167, 139, 250, .18), rgba(103, 232, 249, .1));
-  border: 1px solid rgba(167, 139, 250, .22);
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(167, 139, 250, .22), rgba(103, 232, 249, .12));
+  border: 1px solid rgba(143, 216, 255, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
 }
+.feature__tag {
+  padding: 4px 9px;
+  border: 1px solid rgba(143, 216, 255, .2);
+  border-radius: 99px;
+  color: #8fd8ff;
+  font: 600 9.5px/1 var(--display);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: rgba(56, 189, 248, .06);
+}
+.feature h3 { font-size: 17px; margin-bottom: 2px; }
 .feature p { margin: 7px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.feature p b { color: var(--ink); font-weight: 600; }
+/* разделитель-снежинка у первой карточки */
+.feature--wide:first-child::after {
+  content: "❄";
+  position: absolute;
+  right: 16px;
+  bottom: -6px;
+  font-size: 64px;
+  line-height: 1;
+  color: rgba(143, 216, 255, .08);
+  pointer-events: none;
+}
+@media (max-width: 1000px) {
+  .features { grid-template-columns: repeat(2, 1fr); }
+  .feature, .feature--wide { grid-column: span 1; }
+}
+@media (max-width: 620px) {
+  .features { grid-template-columns: 1fr; }
+  .feature, .feature--wide { grid-column: span 1; }
+}
 
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .step { padding: 24px; }
