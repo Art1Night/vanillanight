@@ -234,6 +234,9 @@
     .award-card { padding: 0; }
     .candidates { grid-template-columns: 1fr; }
   }
+  .awards-results-link { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0 0 24px; }
+  .awards-results-link .btn { padding: 12px 20px; font-size: 14px; }
+  .awards-results-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -292,7 +295,12 @@
     <span>Итоги: <b>19 декабря 2026</b></span>
   </div>
 
-  <div class="awards-how">
+    <div class="awards-results-link">
+    <a class="btn btn--primary" href="results.html">✦ Итоги премии — смотреть победителей</a>
+    <span class="awards-results-note">Голосование завершено. Топ-3 и сертификаты победителей на отдельной странице.</span>
+  </div>
+
+<div class="awards-how">
     <div><b>01</b><span>Войди через Discord</span></div>
     <div><b>02</b><span>Выбери кандидата в каждой номинации</span></div>
     <div><b>03</b><span>Итоги откроются завтра, 19 декабря</span></div>
