@@ -634,6 +634,37 @@
     });
   })();
 
+  /* ------------------------------- Сезон ------------------------------- */
+
+  (function seasonCounter() {
+    const el = $("#seasonDay");
+    if (!el) return;
+
+    // Старт 5 сезона: 20.12.2026 14:00 MSK (UTC+3)
+    const start = Date.UTC(2026, 11, 19, 21, 0, 0); // 20.12.2026 00:00 MSK
+
+    function plural(n, one, few, many) {
+      const n10 = n % 10;
+      const n100 = n % 100;
+      if (n10 === 1 && n100 !== 11) return one;
+      if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
+      return many;
+    }
+
+    function update() {
+      const diff = Date.now() - start;
+      if (diff < 0) {
+        el.textContent = "день вайпа";
+        return;
+      }
+      const day = Math.floor(diff / 86400000) + 1;
+      el.textContent = day + " " + plural(day, "день", "дня", "дней") + " сезона";
+    }
+
+    update();
+    setInterval(update, 60000);
+  })();
+
   /* ------------------------------- Старт ------------------------------- */
 
   show(currentId(), { scroll: false });
