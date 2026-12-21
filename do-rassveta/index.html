@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -78,6 +78,7 @@
       </a>
       <span class="topbar__crumb" aria-hidden="true">/ До рассвета</span>
       <div class="topbar__actions">
+        <a class="top-link" href="#updates">Обновления</a>
         <a class="top-link" href="../index.html">← На сайт</a>
         <button class="top-btn" id="helpBtn" type="button" aria-label="Как играть">
           <span class="top-btn__q" aria-hidden="true">?</span><span class="top-btn__label">Как играть</span>
@@ -209,13 +210,62 @@
         <p>После каждой ночи — одна из трёх карт улучшений. Собери оборону до кровавой луны, Бишкека и экзамена Lanzri на восьмой ночи.</p>
       </article>
     </section>
+
+    <section class="updates" id="updates" aria-labelledby="updatesTitle">
+      <header class="updates__head">
+        <span class="eyebrow">Что нового</span>
+        <h2 id="updatesTitle">Лог обновлений</h2>
+        <p>Коротко о том, что менялось в «До рассвета».</p>
+      </header>
+      <ol class="updates-list">
+        <li class="update-item update-item--latest">
+          <div class="update-item__meta">
+            <span class="update-ver">v1.3</span>
+            <time class="update-date" datetime="2026-12-21">21 декабря 2026</time>
+            <span class="update-badge">сейчас</span>
+          </div>
+          <h3>Lanzri, общая таблица и хардкор</h3>
+          <ul>
+            <li>Восьмая ночь и босс <b>Lanzri</b>: проклинает башни, на 75 / 50 / 25% здоровья зовёт подкрепление, а на 35% переписывает историю.</li>
+            <li>Таблица лидеров стала общей — топ-10 всех игроков. Без сети показывается локальный топ-10.</li>
+            <li>Ведьмы проклинают башни, у ночей появились особенности (туман, полнолуние, кровавый ветер), Бишкек впадает в ярость.</li>
+            <li>Сложность повышена: усилены волны, враги и финальные ночи.</li>
+          </ul>
+        </li>
+        <li class="update-item">
+          <div class="update-item__meta">
+            <span class="update-ver">v1.2</span>
+            <time class="update-date" datetime="2026-12-21">21 декабря 2026</time>
+          </div>
+          <h3>Бишкек, призраки и нимб</h3>
+          <ul>
+            <li>Босс седьмой ночи получил имя <b>Бишкек</b>; добавились отсылки к VanillaNight.</li>
+            <li>Призраки проходят сквозь стены, «Нимб» (Q) замедляет и обжигает всех врагов.</li>
+            <li>Панель «Твои улучшения», топ-10 и две новые карты улучшений.</li>
+          </ul>
+        </li>
+        <li class="update-item">
+          <div class="update-item__meta">
+            <span class="update-ver">v1.0</span>
+            <time class="update-date" datetime="2026-12-21">21 декабря 2026</time>
+          </div>
+          <h3>Первый рассвет</h3>
+          <ul>
+            <li>Запуск: 7 ночей, 3 карты, 5 построек, 12 улучшений, «Ночь дня» и локальные рекорды.</li>
+          </ul>
+        </li>
+      </ol>
+    </section>
   </main>
 
   <footer class="footer">
     <div class="wrap footer__row">
       <p><strong>VanillaNight</strong> · До рассвета</p>
       <p class="footer__fine">Мини-игра про ночь, факелы и костёр. Не связана с Mojang Studios и Microsoft.</p>
-      <a href="../index.html">На главную</a>
+      <span class="footer__links">
+        <a href="#updates">Обновления</a>
+        <a href="../index.html">На главную</a>
+      </span>
     </div>
   </footer>
 </div>

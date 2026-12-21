@@ -1058,6 +1058,86 @@ kbd {
 }
 .quick__item p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
 
+/* Лог обновлений */
+
+.updates {
+  scroll-margin-top: 86px;
+  margin-top: 26px;
+  padding: 22px 22px 6px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(14, 20, 43, .66), rgba(8, 12, 27, .8));
+}
+.updates__head { margin-bottom: 6px; }
+.updates__head h2 {
+  margin: 7px 0 6px;
+  font: 600 24px/1.2 var(--display);
+  letter-spacing: -.025em;
+}
+.updates__head p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.updates-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.update-item {
+  padding: 16px 0 17px;
+  border-top: 1px solid var(--line-soft);
+}
+.update-item:first-child { border-top: 0; }
+.update-item__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.update-ver {
+  padding: 3px 8px;
+  border: 1px solid rgba(167, 139, 250, .3);
+  border-radius: 999px;
+  background: rgba(167, 139, 250, .1);
+  color: #ddd6fe;
+  font: 600 10.5px/1.4 var(--mono);
+}
+.update-item--latest .update-ver {
+  border-color: rgba(251, 191, 36, .4);
+  background: rgba(251, 191, 36, .12);
+  color: #fde68a;
+}
+.update-date { color: var(--dim); font-size: 11.5px; }
+.update-badge {
+  margin-left: auto;
+  padding: 3px 8px;
+  border: 1px solid rgba(52, 211, 153, .32);
+  border-radius: 999px;
+  background: rgba(52, 211, 153, .12);
+  color: #a7f3d0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.update-item h3 {
+  margin: 0 0 7px;
+  color: var(--ink);
+  font: 600 16px/1.3 var(--display);
+  letter-spacing: -.015em;
+}
+.update-item ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.update-item li::marker { color: #a78bfa; }
+.update-item b { color: var(--ink); font-weight: 600; }
+
 /* ============================ Подвал ============================ */
 
 .footer {
@@ -1078,6 +1158,7 @@ kbd {
 .footer__fine { color: var(--dim); font-size: 11.5px; }
 .footer a { color: #c4b5fd; text-decoration: none; white-space: nowrap; }
 .footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.footer__links { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 14px; }
 
 /* ============================ Модальные окна ============================ */
 
@@ -1748,6 +1829,11 @@ kbd {
 
   .footer { padding: 18px 0 24px; }
   .footer__row { justify-content: flex-start; padding: 2px; }
+  .updates { margin-top: 18px; padding: 18px 16px 2px; border-radius: 18px; }
+  .updates__head h2 { font-size: 21px; }
+  .update-item { padding: 14px 0 15px; }
+  .update-item h3 { font-size: 15px; }
+  .update-item ul { font-size: 12.5px; }
 
   .modal-layer { padding: 14px 10px; }
   .modal { padding: 22px 18px 20px; border-radius: 22px; }
