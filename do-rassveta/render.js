@@ -728,6 +728,49 @@
     g.restore();
   }
 
+  function drawGhost(g, px, py, t, e) {
+    const bob = Math.sin(t * 3.2 + e.id * 1.8) * 2.6;
+    g.save();
+    g.translate(px, py + bob);
+    ellipse(g, 0, 27, 14, 4.5, 'rgba(0,0,0,.26)');
+    const glow = g.createRadialGradient(0, -5, 2, 0, -5, 32);
+    glow.addColorStop(0, 'rgba(196,181,253,.22)');
+    glow.addColorStop(1, 'rgba(196,181,253,0)');
+    g.fillStyle = glow;
+    g.beginPath();
+    g.arc(0, -5, 32, 0, TAU);
+    g.fill();
+    // ручки
+    ellipse(g, -16, -2, 4.6, 3.4, 'rgba(196,181,253,.7)');
+    ellipse(g, 16, -2, 4.6, 3.4, 'rgba(196,181,253,.7)');
+    // тело с волнистым «хвостом»
+    g.beginPath();
+    g.moveTo(-14, -2);
+    g.bezierCurveTo(-15, -17, -8, -27, 0, -27);
+    g.bezierCurveTo(8, -27, 15, -17, 14, -2);
+    g.bezierCurveTo(13, 7, 10, 9, 10, 18);
+    g.bezierCurveTo(5, 15, 2, 12, -2, 19);
+    g.bezierCurveTo(-5, 14, -9, 11, -12, 18);
+    g.bezierCurveTo(-12, 10, -14, 6, -14, -2);
+    g.closePath();
+    g.fillStyle = 'rgba(196,181,253,.86)';
+    g.fill();
+    ellipse(g, -5, -15, 4.5, 7, 'rgba(240,238,255,.3)');
+    ellipse(g, -5, -9, 3.3, 4.3, '#1b1d3a');
+    ellipse(g, 5, -9, 3.3, 4.3, '#1b1d3a');
+    ellipse(g, -5.6, -10.2, 1.2, 1.6, '#67e8f9');
+    ellipse(g, 4.4, -10.2, 1.2, 1.6, '#67e8f9');
+    ellipse(g, 0, -1, 2.2, 2.8, 'rgba(27,29,58,.55)');
+    g.strokeStyle = 'rgba(196,181,253,.3)';
+    g.lineWidth = 2;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(-9, 20);
+    g.quadraticCurveTo(-10, 26, -14, 25);
+    g.stroke();
+    g.restore();
+  }
+
   function drawBoss(g, px, py, t, e) {
     const bob = Math.sin(t * 3.2 + e.id) * 2.2;
     g.save();
@@ -798,14 +841,15 @@
     }
     if (e.type === 'zombie') drawZombie(g, px, py, t, e);
     else if (e.type === 'skeleton') drawSkeleton(g, px, py, t, e);
-    else drawCreeper(g, px, py, t, e);
+    else if (e.type === 'creeper') drawCreeper(g, px, py, t, e);
+    else if (e.type === 'ghost') drawGhost(g, px, py, t, e);
     if (e.hitT > 0) {
       g.save();
       g.globalCompositeOperation = 'lighter';
       ellipse(g, px, py - 8, 16, 20, 'rgba(255,255,255,' + Math.min(0.6, e.hitT * 5).toFixed(3) + ')');
       g.restore();
     }
-    if (e.hp < e.maxHp) drawBar(g, px, py - 42, 30, e.hp / e.maxHp);
+    if (e.hp < e.maxHp) drawBar(g, px, py - (e.type === 'ghost' ? 48 : e.type === 'creeper' ? 44 : 42), 30, e.hp / e.maxHp);
     if (e.slowT > 0) {
       ellipse(g, px + 16, py - 20, 2.4, 2.4, 'rgba(165,243,252,.8)');
     }

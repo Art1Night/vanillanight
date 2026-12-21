@@ -15,6 +15,7 @@
   const MAX_HEARTS = 5;
   const HIT_RADIUS = 0.62;
   const WALL_STOP = 0.58;
+  const NIMBUS = { cooldown: 34, duration: 2.6, slow: 0.5, damage: 24 };
 
   /* ------------------------------------------------------------------ */
   /*  Карты                                                              */
@@ -235,8 +236,18 @@
       wallDps: 30,
       color: '#65d46e',
     },
+    ghost: {
+      name: 'Призрак',
+      role: 'Проходит сквозь стены',
+      hp: 32,
+      speed: 1.12,
+      reward: 2,
+      heartDamage: 1,
+      wallDps: 0,
+      color: '#c4b5fd',
+    },
     boss: {
-      name: 'Кровавый страж',
+      name: 'Бишкек',
       role: 'Хозяин кровавой луны',
       hp: 760,
       speed: 0.36,
@@ -270,11 +281,12 @@
     {
       hpMul: 1.45,
       speedMul: 1.0,
-      tip: 'Криперы отнимают два сердца — встречай их подальше от дома.',
+      tip: 'Криперы отнимают два сердца, а призраки проходят сквозь стены. Держи тропу под огнём.',
       groups: [
         { type: 'zombie', count: 12, start: 0.5, gap: 1.05 },
         { type: 'skeleton', count: 7, start: 4.5, gap: 0.85 },
         { type: 'creeper', count: 4, start: 10, gap: 1.9 },
+        { type: 'ghost', count: 1, start: 13, gap: 2 },
       ],
     },
     {
@@ -285,6 +297,7 @@
         { type: 'zombie', count: 14, start: 0.5, gap: 0.95 },
         { type: 'skeleton', count: 9, start: 4, gap: 0.8 },
         { type: 'creeper', count: 6, start: 9.5, gap: 1.65 },
+        { type: 'ghost', count: 2, start: 12.5, gap: 2.2 },
       ],
     },
     {
@@ -295,6 +308,7 @@
         { type: 'zombie', count: 16, start: 0.5, gap: 0.88 },
         { type: 'skeleton', count: 11, start: 4, gap: 0.72 },
         { type: 'creeper', count: 8, start: 9, gap: 1.45 },
+        { type: 'ghost', count: 3, start: 11, gap: 2 },
       ],
     },
     {
@@ -305,16 +319,18 @@
         { type: 'zombie', count: 18, start: 0.5, gap: 0.82 },
         { type: 'skeleton', count: 13, start: 3.5, gap: 0.66 },
         { type: 'creeper', count: 10, start: 8.5, gap: 1.3 },
+        { type: 'ghost', count: 4, start: 10, gap: 1.8 },
       ],
     },
     {
       hpMul: 2.9,
       speedMul: 1.05,
-      tip: 'Кровавая луна. Страж идёт по одной из троп — задержи его стеной и добей до костра.',
+      tip: 'Кровавая луна. Бишкек вышел на тропу — задержи его стеной и добей до костра. Призраки стен не боятся.',
       groups: [
         { type: 'zombie', count: 20, start: 0.5, gap: 0.78 },
         { type: 'skeleton', count: 15, start: 3, gap: 0.6 },
         { type: 'creeper', count: 12, start: 7.5, gap: 1.2 },
+        { type: 'ghost', count: 5, start: 9, gap: 1.7 },
         { type: 'boss', count: 1, start: 12, gap: 3 },
       ],
     },
@@ -337,6 +353,8 @@
     { id: 'heartMax', name: 'Крепкий очаг', icon: '❤️', text: '+1 сердце костру. Ещё 1 сердце сразу восстанавливается.', max: 2 },
     { id: 'heartWard', name: 'Оберег', icon: '🛡️', text: '+1 удар по костру за ночь, который не отнимает сердце.', max: 2 },
     { id: 'dawnTithe', name: 'Рассветный сбор', icon: '🌅', text: 'Каждый следующий рассвет приносит +8 искр.', max: 2 },
+    { id: 'nimbusDmg', name: 'Свет нимба', icon: '🌟', text: '+35% урона нимба.', max: 2 },
+    { id: 'nimbusCd', name: 'Золотое кольцо', icon: '💫', text: '−20% перезарядки нимба.', max: 2 },
   ];
 
   const CARD_BY_ID = {};
@@ -439,6 +457,27 @@
     return { x: x + 0.5, y: y + 0.5 };
   }
 
+  function nimbusStats(run) {
+    const up = (run && run.up) || {};
+    return {
+      damage: NIMBUS.damage * (1 + 0.35 * (up.nimbusDmg || 0)),
+      cooldown: NIMBUS.cooldown * Math.pow(0.8, up.nimbusCd || 0),
+      duration: NIMBUS.duration,
+      slow: NIMBUS.slow,
+    };
+  }
+
+  function applySlow(enemy, power, duration) {
+    if (!enemy || !(power > 0)) return;
+    if (enemy.slowT > 0) {
+      enemy.slowPower = Math.max(enemy.slowPower || 0, power);
+      enemy.slowT = Math.max(enemy.slowT, duration);
+    } else {
+      enemy.slowPower = power;
+      enemy.slowT = duration;
+    }
+  }
+
   function posAt(lane, p) {
     const maxP = lane.length - 1;
     if (p <= 0) return { x: lane[0].x + 0.5, y: lane[0].y + 0.5 };
@@ -497,6 +536,7 @@
       leaks: 0,
       up: emptyUpgrades(),
       ward: 0,
+      nimbusCd: 0,
       buildings: [],
       enemies: [],
       spawnPlan: [],
@@ -712,6 +752,7 @@
       y: start.y,
       hitT: 0,
       slowT: 0,
+      slowPower: 0,
       wallFx: 0,
       dead: false,
       escaped: false,
@@ -732,6 +773,7 @@
     run.nightKills = 0;
     run.prepTime = 0;
     run.ward = run.up.heartWard || 0;
+    run.nimbusCd = 0;
     run.spawnIndex = 0;
     run.spawnPlan = buildSpawnPlan(run);
     run.enemies = [];
@@ -758,7 +800,7 @@
       addSparks(run, enemy.x, enemy.y, isBoss ? '251,113,133' : '255,196,110', isBoss ? 24 : 6, isBoss ? 2.4 : 1.3, isBoss ? 0.9 : 0.45);
       if (isBoss) {
         addPulse(run, enemy.x, enemy.y, 0.2, 2.4, '251,113,133', 0.7, 4);
-        addText(run, enemy.x, enemy.y - 0.8, 'Страж пал!', '#ffe1d6', 18, 1.3);
+        addText(run, enemy.x, enemy.y - 0.8, 'Бишкек пал!', '#ffe1d6', 18, 1.3);
         run.events.push('bossKill');
       } else {
         run.events.push('kill');
@@ -824,7 +866,7 @@
         if (!target) continue;
         b.cd = st.interval;
         damageEnemy(run, target, st.damage, 'wolf');
-        if (target.slowT !== undefined && st.slow > 0) target.slowT = 0.9;
+        applySlow(target, st.slow, 0.9);
         pushFx(run, {
           kind: 'hit', x: target.x, y: target.y, r: 0.34,
           ttl: 0.22, life: 0.22, color: '220,235,255',
@@ -870,18 +912,19 @@
   function moveEnemies(run, dt) {
     const map = getMap(run);
     const enemies = run.enemies;
-    const slowAmount = 0.2 * ((run.up && run.up.wolfSlow) || 0);
-
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (e.dead || e.escaped) continue;
       if (e.hitT > 0) e.hitT = Math.max(0, e.hitT - dt);
-      if (e.slowT > 0) e.slowT = Math.max(0, e.slowT - dt);
+      if (e.slowT > 0) {
+        e.slowT = Math.max(0, e.slowT - dt);
+        if (e.slowT === 0) e.slowPower = 0;
+      }
       if (e.wallFx > 0) e.wallFx = Math.max(0, e.wallFx - dt);
 
       const lane = map.lanes[e.lane];
       const lastIndex = lane.length - 1;
-      const slowed = e.slowT > 0 ? (1 - slowAmount) : 1;
+      const slowed = e.slowT > 0 ? (1 - (e.slowPower || 0)) : 1;
       let nextP = e.p + e.speed * slowed * dt;
       const nextIndex = Math.min(Math.floor(e.p) + 1, lastIndex);
       let wall = null;
@@ -889,7 +932,7 @@
       if (nextIndex < lastIndex) {
         const nextCell = lane[nextIndex];
         const b = findBuilding(run, nextCell.x, nextCell.y);
-        if (b && b.type === 'wall') wall = b;
+        if (b && b.type === 'wall' && e.type !== 'ghost') wall = b;
       }
 
       if (wall) {
@@ -950,7 +993,30 @@
     }
     enemy.escaped = true;
     run.leaks += 1;
-    addSparks(run, enemy.x, enemy.y, enemy.type === 'boss' ? '251,113,133' : '255,150,90', 8, 1.8, 0.55);
+    addSparks(run, enemy.x, enemy.y, enemy.type === 'boss' ? '251,113,133' : enemy.type === 'ghost' ? '196,181,253' : '255,150,90', 8, 1.8, 0.55);
+  }
+
+  function useNimbus(run) {
+    if (!run || run.phase !== 'night' || run.nimbusCd > 0) return false;
+    const st = nimbusStats(run);
+    const map = getMap(run);
+    const hx = map.heart.x + 0.5;
+    const hy = map.heart.y + 0.5;
+    run.nimbusCd = st.cooldown;
+    const targets = run.enemies.slice();
+    for (let i = 0; i < targets.length; i++) {
+      const e = targets[i];
+      if (e.dead || e.escaped) continue;
+      applySlow(e, st.slow, st.duration);
+      damageEnemy(run, e, st.damage, 'nimbus');
+    }
+    addPulse(run, hx, hy, 0.4, 12, '253,224,71', 0.65, 5);
+    addPulse(run, hx, hy, 0.2, 8, '255,247,214', 0.45, 3);
+    addText(run, hx, hy - 1, 'Нимб!', '#fde68a', 22, 1);
+    addSparks(run, hx, hy, '253,224,71', 16, 2.4, 0.8);
+    run.enemies = run.enemies.filter(function (e) { return !e.dead && !e.escaped; });
+    run.events.push('nimbus');
+    return true;
   }
 
   function rollRewards(run) {
@@ -1014,6 +1080,7 @@
 
   function stepNight(run, dt) {
     run.nightTime += dt;
+    if (run.nimbusCd > 0) run.nimbusCd = Math.max(0, run.nimbusCd - dt);
     const plan = run.spawnPlan;
     while (run.spawnIndex < plan.length && plan[run.spawnIndex].t <= run.nightTime) {
       spawnEnemy(run, plan[run.spawnIndex]);
@@ -1116,6 +1183,8 @@
     tileCenter: tileCenter,
     hashStr: hashStr,
     takeEvents: takeEvents,
+    nimbusStats: nimbusStats,
+    useNimbus: useNimbus,
   };
 
   if (typeof module !== 'undefined' && module.exports) {

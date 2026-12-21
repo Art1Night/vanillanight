@@ -18,7 +18,7 @@
   const EMBER_WORD = ['искра', 'искры', 'искр'];
   const ENEMY_WORD = ['враг', 'врага', 'врагов'];
   const ICON_BY_TYPE = { torch: 'i-torch', wolf: 'i-wolf', beacon: 'i-beacon', wall: 'i-wall', spikes: 'i-spikes' };
-  const ENEMY_ORDER = ['zombie', 'skeleton', 'creeper', 'boss'];
+  const ENEMY_ORDER = ['zombie', 'skeleton', 'creeper', 'ghost', 'boss'];
   const TOOL_RGB = { torch: '251,191,36', wolf: '196,214,245', beacon: '103,232,249', wall: '214,165,107', spikes: '196,181,253' };
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -61,8 +61,9 @@
         if (Array.isArray(p.records)) {
           profile.records = p.records.filter(function (r) {
             return r && typeof r.score === 'number' && typeof r.nights === 'number' && typeof r.name === 'string';
-          }).slice(0, 8);
+          });
           profile.records.sort(recordSort);
+          profile.records = profile.records.slice(0, 10);
         }
       }
     }
@@ -88,7 +89,7 @@
     const prevBest = profile.records.length ? profile.records[0].score : -1;
     profile.records.push(rec);
     profile.records.sort(recordSort);
-    profile.records = profile.records.slice(0, 8);
+    profile.records = profile.records.slice(0, 10);
     saveProfile();
     return { isRecord: rec.score > 0 && rec.score > prevBest, rank: profile.records.indexOf(rec) };
   }
@@ -203,6 +204,7 @@
       case 'night': tone(196, 0.8, 'triangle', 0.11); tone(293.7, 0.8, 'sine', 0.06, 0.02); tone(392, 0.6, 'sine', 0.035, 0.12); noise(0.8, 0.04, 300, 0.4); break;
       case 'bossSpawn': tone(98, 0.9, 'sawtooth', 0.1, 0, 55); tone(146.8, 0.7, 'triangle', 0.08, 0.15, 73); noise(0.5, 0.09, 180, 0.6); break;
       case 'bossKill': tone(392, 0.25, 'triangle', 0.11); tone(523.3, 0.25, 'triangle', 0.1, 0.08); tone(784, 0.4, 'triangle', 0.1, 0.16); noise(0.3, 0.08, 500, 0.7); break;
+      case 'nimbus': [523.3, 784, 1046.5, 1318.5].forEach(function (f, i) { tone(f, 0.28, 'sine', 0.065, i * 0.055); }); noise(0.45, 0.045, 1800, 1.2); break;
       case 'dawn': [523.3, 659.3, 784, 1046.5].forEach(function (f, i) { tone(f, 0.24, 'triangle', 0.07, i * 0.095); }); break;
       case 'reward': tone(523.3, 0.16, 'sine', 0.05); tone(784, 0.22, 'sine', 0.045, 0.08); break;
       case 'choose': tone(660, 0.1, 'triangle', 0.075); tone(880, 0.12, 'triangle', 0.06, 0.07); tone(1320, 0.2, 'sine', 0.05, 0.14); break;
@@ -242,6 +244,7 @@
   let lastFinal = null;
   let lastHeartSig = '';
   let lastForecastKey = '';
+  let lastUpgradesSig = '';
   let lastTs = 0;
   let boardToastTimer = 0;
   let announceTimer = 0;
@@ -254,6 +257,7 @@
     hudNight: $('hudNight'), hudHearts: $('hudHearts'), hudEmbers: $('hudEmbers'), hudEmbersWord: $('hudEmbersWord'),
     hudPhase: $('hudPhase'), hudPhaseLabel: $('hudPhaseLabel'), hudTimer: $('hudTimer'),
     speedBtn: $('speedBtn'), pauseBtn: $('pauseBtn'), demolishBtn: $('demolishBtn'), startNightBtn: $('startNightBtn'),
+    nimbusBtn: $('nimbusBtn'), nimbusState: $('nimbusState'), upgradeList: $('upgradeList'), upgradeEmpty: $('upgradeEmpty'),
     startNightLabel: $('startNightLabel'), hint: $('hint'), bossBar: $('bossBar'), bossFill: $('bossFill'), bossHp: $('bossHp'),
     boardToast: $('boardToast'), boardAnnounce: $('boardAnnounce'), toast: $('toast'),
     forecastTitle: $('forecastTitle'), forecastList: $('forecastList'), forecastTip: $('forecastTip'),
@@ -402,7 +406,7 @@
     daily = E.dailyInfo(new Date());
     run = E.newRun({ seedKey: daily.key, mapIndex: daily.mapIndex });
     tool = null; hover = null; gameSpeed = 1; lightMix = 0; shake = 0; finalized = false;
-    lastHeartSig = ''; lastForecastKey = '';
+    lastHeartSig = ''; lastForecastKey = ''; lastUpgradesSig = '';
     hideBoardToast(); hideAnnounce();
     els.bossBar.hidden = true;
     els.rewardCards.textContent = '';
@@ -421,7 +425,7 @@
     els.menuBest.textContent = rec
       ? 'Лучший забег: ' + fmtScore(rec.score) + ' очков · ' + rec.nights + ' ' + plural(rec.nights, NIGHT_WORD) + ' · ' + rec.name
       : '';
-    els.menuFine.textContent = 'Ночь дня · ' + daily.label + ' · лес «' + E.getMap(run).name + '» · сид ' + daily.seedShort;
+    els.menuFine.textContent = 'Ночь дня · ' + daily.label + ' · лес «' + E.getMap(run).name + '» · сид ' + daily.seedShort + ' · вайтлист не нужен';
     showModal('menu', '#startBtn');
   }
 
@@ -482,12 +486,16 @@
         case 'bossSpawn':
           shake = Math.max(shake, 5);
           playSound('bossSpawn');
-          announce('Кровавый страж на тропе!', { boss: true, ms: 2100 });
+          announce('Бишкек вышел на тропу!', { boss: true, ms: 2100 });
           break;
         case 'bossKill':
           shake = Math.max(shake, 7);
           playSound('bossKill');
-          announce('Кровавый страж пал!', { ms: 1700 });
+          announce('Бишкек пал!', { ms: 1700 });
+          break;
+        case 'nimbus':
+          shake = Math.max(shake, 5);
+          playSound('nimbus');
           break;
         default: break;
       }
@@ -501,6 +509,21 @@
     E.startNight(run);
     consumeEvents();
     syncUI(true);
+  }
+
+  function activateNimbus() {
+    if (!run || activeModal) return;
+    if (run.phase !== 'night') {
+      showBoardToast('Нимб доступен только ночью', 1300);
+      return;
+    }
+    if (E.useNimbus(run)) {
+      consumeEvents();
+      syncUI(true);
+    } else {
+      showBoardToast('Нимб ещё не готов', 1200);
+      playSound('deny');
+    }
   }
 
   function showRewardModal() {
@@ -574,37 +597,57 @@
     syncUI(true);
   }
 
-  function recordDetail(rec) {
-    const mapName = E.MAPS[rec.mapIndex] ? E.MAPS[rec.mapIndex].name : '';
-    return (rec.victory ? 'рассвет встречен' : 'ночей: ' + rec.nights + ' / 7') + ' · убито ' + rec.kills + ' · ' + dateLabelForKey(rec.seedKey) + (mapName ? ' · ' + mapName : '');
+  function shortDateForKey(seedKey) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(seedKey || '');
+    return m ? m[3] + '.' + m[2] : '—';
   }
 
-  function renderRecords() {
+  function renderLeaderboard() {
     els.recordsList.textContent = '';
+    if (!profile.records.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 6;
+      td.className = 'lb-empty-cell';
+      td.textContent = 'Пока пусто — сыграй забег и займи первое место.';
+      tr.appendChild(td);
+      els.recordsList.appendChild(tr);
+      els.recordsEmpty.hidden = true;
+      return;
+    }
     profile.records.forEach(function (rec, i) {
-      const li = document.createElement('li');
-      li.className = 'record-row' + (i === 0 ? ' is-first' : '');
-      const rank = document.createElement('span');
-      rank.className = 'record-row__rank';
+      const tr = document.createElement('tr');
+      tr.className = 'lb-row' + (i === 0 ? ' is-first' : '') + (i < 3 ? ' is-top' : '');
+      const rank = document.createElement('td');
+      rank.className = 'lb-rank';
       rank.textContent = String(i + 1);
-      const info = document.createElement('span');
-      const nm = document.createElement('span');
-      nm.className = 'record-row__name';
+      const info = document.createElement('td');
+      info.className = 'lb-player';
+      const nm = document.createElement('b');
       nm.textContent = rec.name;
-      const detail = document.createElement('span');
-      detail.className = 'record-row__detail';
-      detail.textContent = recordDetail(rec);
+      const detail = document.createElement('small');
+      detail.textContent = rec.victory ? 'рассвет встречен' : rec.nights + ' ' + plural(rec.nights, NIGHT_WORD) + ' пережито';
       info.appendChild(nm);
       info.appendChild(detail);
-      const score = document.createElement('span');
-      score.className = 'record-row__score';
+      const score = document.createElement('td');
       score.textContent = fmtScore(rec.score);
-      li.appendChild(rank);
-      li.appendChild(info);
-      li.appendChild(score);
-      els.recordsList.appendChild(li);
+      const nights = document.createElement('td');
+      nights.textContent = rec.nights + ' / 7';
+      const kills = document.createElement('td');
+      kills.textContent = rec.kills == null ? '—' : String(rec.kills);
+      const date = document.createElement('td');
+      date.textContent = shortDateForKey(rec.seedKey);
+      date.title = dateLabelForKey(rec.seedKey || '') + (rec.mapIndex != null && E.MAPS[rec.mapIndex] ? ' · ' + E.MAPS[rec.mapIndex].name : '');
+      tr.appendChild(rank);
+      tr.appendChild(info);
+      tr.appendChild(score);
+      tr.appendChild(nights);
+      tr.appendChild(kills);
+      tr.appendChild(date);
+      els.recordsList.appendChild(tr);
     });
-    els.recordsEmpty.hidden = profile.records.length > 0;
+    els.recordsEmpty.hidden = profile.records.length >= 10;
+    els.recordsEmpty.textContent = 'Свободных мест в топ-10: ' + (10 - profile.records.length) + '. Сыграй ещё один забег, чтобы подняться выше.';
   }
 
   function showFinalModal() {
@@ -623,7 +666,7 @@
     els.finalEyebrow.textContent = win ? 'Рассвет встречен' : 'Ночь оказалась сильнее';
     els.finalTitle.textContent = win ? 'Рассвет встречен!' : 'Костёр погас';
     els.finalLead.textContent = win
-      ? 'Кровавая луна отступила. Поселение выстояло семь ночей — и встретило солнце.'
+      ? 'Кровавая луна растаяла, а Бишкек ушёл ни с чем. Поселение выстояло семь ночей — и встретило солнце.'
       : 'Ты продержался ' + run.nightsCleared + ' ' + plural(run.nightsCleared, NIGHT_WORD) + ' из 7. В следующий раз факелов будет больше.';
     els.finalStats.textContent = '';
     const stats = [
@@ -643,8 +686,10 @@
       d.appendChild(sp);
       els.finalStats.appendChild(d);
     });
-    els.finalRecord.hidden = !result.isRecord;
-    els.finalRecord.textContent = result.isRecord ? 'Новый рекорд этого устройства!' : '';
+    els.finalRecord.hidden = !(result.isRecord || result.rank >= 0);
+    els.finalRecord.textContent = result.isRecord
+      ? 'Новый рекорд этого устройства!'
+      : result.rank >= 0 ? 'Место в таблице лидеров: ' + (result.rank + 1) : 'Пока не в топ-10 таблицы';
     updateBestLine();
     els.rewardCards.textContent = '';
     showModal('final', '#againBtn');
@@ -665,7 +710,7 @@
     if (!lastFinal) return '';
     const f = lastFinal;
     const head = f.win
-      ? 'VanillaNight · До рассвета\nРассвет встречен! 7 / 7 ночей.'
+      ? 'VanillaNight · До рассвета\nРассвет встречен! 7 / 7 ночей, Бишкек пал.'
       : 'VanillaNight · До рассвета\nПродержался ' + f.nights + ' ' + plural(f.nights, NIGHT_WORD) + ' из 7.';
     const link = location.href.split(/[?#]/)[0];
     return head + '\n' + fmtScore(f.score) + ' очков · ' + f.kills + ' ' + plural(f.kills, ENEMY_WORD) + ' · сердец: ' + f.hearts + '\n' +
@@ -780,7 +825,7 @@
     if (run.phase === 'night') {
       const boss = run.enemies.some(function (e) { return e.type === 'boss' && !e.dead && !e.escaped; });
       return {
-        text: boss ? 'Кровавый страж на тропе! Следи за его полосой здоровья.' : 'Ночь идёт. Башни атакуют сами — следи за сердцами костра.',
+        text: boss ? 'Бишкек на тропе! Следи за его полосой здоровья.' : 'Ночь идёт. Башни атакуют сами — следи за сердцами костра.',
         warn: false,
       };
     }
@@ -819,6 +864,39 @@
       }
     }
     return { text: 'Выбери постройку и кликни по клетке. Башни — на траву, стены и шипы — на тропу.', warn: false };
+  }
+
+  function rebuildUpgrades() {
+    const acquired = E.CARDS.filter(function (card) { return (run.up[card.id] || 0) > 0; });
+    els.upgradeList.textContent = '';
+    els.upgradeList.hidden = acquired.length === 0;
+    els.upgradeEmpty.hidden = acquired.length > 0;
+    acquired.forEach(function (card) {
+      const li = document.createElement('li');
+      li.className = 'upgrade-item';
+      li.title = card.text;
+      const icon = document.createElement('span');
+      icon.className = 'upgrade-item__icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = card.icon;
+      const body = document.createElement('div');
+      body.className = 'upgrade-item__body';
+      const name = document.createElement('div');
+      name.className = 'upgrade-item__name';
+      const nm = document.createElement('span');
+      nm.textContent = card.name;
+      const lvl = document.createElement('i');
+      lvl.textContent = 'ур. ' + (run.up[card.id] || 0) + ' / ' + card.max;
+      name.appendChild(nm);
+      name.appendChild(lvl);
+      const text = document.createElement('small');
+      text.textContent = card.text;
+      body.appendChild(name);
+      body.appendChild(text);
+      li.appendChild(icon);
+      li.appendChild(body);
+      els.upgradeList.appendChild(li);
+    });
   }
 
   function syncUI(force) {
@@ -866,6 +944,16 @@
     setText(els.startNightLabel, isDay ? 'Начать ночь' : 'Ночь идёт…');
     boardWrap.classList.toggle('is-selecting', isDay && !!tool);
 
+    // Нимб
+    const nstats = E.nimbusStats(run);
+    const nimbusReady = isNight && run.nimbusCd <= 0;
+    els.nimbusBtn.disabled = !nimbusReady;
+    els.nimbusBtn.classList.toggle('is-ready', nimbusReady);
+    els.nimbusBtn.classList.toggle('is-cooling', isNight && run.nimbusCd > 0);
+    setText(els.nimbusState, isNight ? (run.nimbusCd > 0 ? Math.ceil(run.nimbusCd) + ' с' : 'готов') : 'ночью');
+    const ntitle = 'Нимб: замедляет на ' + Math.round(nstats.slow * 100) + '% и обжигает всех врагов. Урон ' + Math.round(nstats.damage) + ', перезарядка ' + Math.round(nstats.cooldown) + ' с (Q)';
+    if (els.nimbusBtn.title !== ntitle) els.nimbusBtn.title = ntitle;
+
     // Скорость
     setText(els.speedBtn, gameSpeed === 1 ? '1×' : '2×');
     els.speedBtn.classList.toggle('is-on', gameSpeed === 2);
@@ -881,6 +969,13 @@
     if (force || fk !== lastForecastKey) {
       lastForecastKey = fk;
       rebuildForecast();
+    }
+
+    // Собранные улучшения
+    const upsSig = E.CARDS.map(function (c) { return run.up[c.id] || 0; }).join('');
+    if (force || upsSig !== lastUpgradesSig) {
+      lastUpgradesSig = upsSig;
+      rebuildUpgrades();
     }
 
     // Подсказка
@@ -994,9 +1089,10 @@
     });
     els.pauseBtn.addEventListener('click', openPause);
     els.demolishBtn.addEventListener('click', function () { chooseTool('demolish'); });
+    els.nimbusBtn.addEventListener('click', activateNimbus);
     els.startNightBtn.addEventListener('click', startNightFromButton);
     els.recordsBtn.addEventListener('click', function () {
-      renderRecords();
+      renderLeaderboard();
       showModal('records', '#recordsClose');
     });
     $('shop').addEventListener('click', function (ev) {
@@ -1069,6 +1165,11 @@
       if (lower === 'p' || lower === 'з') {
         ev.preventDefault();
         openPause();
+        return;
+      }
+      if (lower === 'q' || lower === 'й') {
+        ev.preventDefault();
+        activateNimbus();
         return;
       }
       if (run.phase !== 'day') return;
