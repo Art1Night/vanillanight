@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>До рассвета — мини-игра VanillaNight</title>
+<meta name="description" content="«До рассвета» — браузерная мини-игра VanillaNight: расставляй факелы, волков, маяки и ловушки и продержись семь ночей до рассвета. Без установки, играется с телефона и компьютера.">
+<meta name="theme-color" content="#05070f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VanillaNight">
+<meta property="og:title" content="До рассвета — мини-игра VanillaNight">
+<meta property="og:description" content="Семь ночей. Один костёр. Расставь факелы, волков и ловушки — и встреть рассвет.">
+<link rel="icon" type="image/png" href="../img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-torch" viewBox="0 0 32 32">
+    <path d="M16 29V15" fill="none" stroke="#9a744a" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M16 14c-4.8-3.2-4.2-8.2.2-11.5 4.8 3.6 6.2 8.7-.2 11.5z" fill="#fbbf24"/>
+    <path d="M16 13c-2.3-1.8-1.8-4.5.1-6.2 2.4 2 2.7 4.6-.1 6.2z" fill="#fff3c4"/>
+  </symbol>
+  <symbol id="i-wolf" viewBox="0 0 32 32">
+    <path d="M6.5 8.2 10.8 12h10.4l4.3-3.8-1 9.2-4 2.7L16 27l-4.5-6.9-4-2.7z" fill="currentColor"/>
+    <circle cx="12.4" cy="15.8" r="1.25" fill="#0b1020"/>
+    <circle cx="19.6" cy="15.8" r="1.25" fill="#0b1020"/>
+    <path d="m14.4 20.5 1.6 1.2 1.6-1.2" fill="none" stroke="#0b1020" stroke-width="1.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-beacon" viewBox="0 0 32 32">
+    <path d="M16 3.5 21 10l-5 6-5-6z" fill="currentColor"/>
+    <path d="M16 16v5" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M11 22h10l2.6 6H8.4z" fill="currentColor" opacity=".55"/>
+    <path d="M5.5 8.5 8 11M26.5 8.5 24 11M4 16h2.8M28 16h-2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-wall" viewBox="0 0 32 32">
+    <path d="M5 12.5 8.7 7l3.6 5.5V26H5zM12.4 11 16 5.5l3.7 5.5V26h-7.3zM19.8 12.5 23.4 7l3.7 5.5V26h-7.3z" fill="currentColor"/>
+    <path d="M4 22.5h24" fill="none" stroke="#0b1020" stroke-width="2" opacity=".45"/>
+  </symbol>
+  <symbol id="i-spikes" viewBox="0 0 32 32">
+    <path d="M4 25 8 12l4 13M12 25l4.5-15 4.5 15M21 25l3.5-10 3.5 10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M3 27h26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+  </symbol>
+  <symbol id="i-pick" viewBox="0 0 32 32">
+    <path d="M9 24 22 11M8 10c5-1 10 3 14 8M7 9l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24">
+    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+    <path d="M16 9c1.3 1 2 2.2 2 3.7s-.7 2.7-2 3.7M18.5 6.5c2.2 1.8 3.3 4 3.3 6.3s-1.1 4.4-3.3 6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24">
+    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+    <path d="m16.5 9.5 4.5 5M21 9.5l-4.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24">
+    <rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/>
+    <rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="page-stars" aria-hidden="true"></div>
+
+<div id="site">
+  <header class="topbar">
+    <div class="wrap topbar__row">
+      <a class="brand" href="../index.html" aria-label="VanillaNight — на главную сайта">
+        <img class="brand__logo" src="../img/logo.png" alt="" width="38" height="38">
+        <span class="brand__text">
+          <strong>VanillaNight</strong>
+          <small>мини-игра</small>
+        </span>
+      </a>
+      <span class="topbar__crumb" aria-hidden="true">/ До рассвета</span>
+      <div class="topbar__actions">
+        <a class="top-link" href="../index.html">← На сайт</a>
+        <button class="top-btn" id="helpBtn" type="button" aria-label="Как играть">
+          <span class="top-btn__q" aria-hidden="true">?</span><span class="top-btn__label">Как играть</span>
+        </button>
+        <button class="top-btn" id="soundBtn" type="button" aria-label="Выключить звук" aria-pressed="true">
+          <svg class="top-btn__ico" aria-hidden="true"><use id="soundIconUse" href="#i-sound"></use></svg>
+          <span class="top-btn__label" id="soundLabel">Звук вкл</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap main">
+    <section class="intro" aria-labelledby="pageTitle">
+      <div class="intro__copy">
+        <span class="eyebrow">Мини-игра · VanillaNight</span>
+        <h1 id="pageTitle">До <em>рассвета</em></h1>
+        <p class="lead">Семь ночей. Один костёр. Расставляй факелы, волков и ловушки — и не дай тьме добраться до дома.</p>
+      </div>
+      <aside class="day-card" aria-label="Ночь дня">
+        <span class="day-card__moon" aria-hidden="true">☾</span>
+        <div>
+          <span class="day-card__kicker">Ночь дня</span>
+          <strong id="dayLabel">—</strong>
+          <small id="daySeed">—</small>
+        </div>
+      </aside>
+    </section>
+
+    <section class="game-grid" aria-label="Игра «До рассвета»">
+      <div class="stage-card">
+        <div class="hud" aria-label="Состояние игры">
+          <div class="hud__item hud__night"><span>Ночь</span><b id="hudNight">1</b><i>/ 7</i></div>
+          <div class="hud__item hud__hearts" id="hudHearts" aria-label="Сердца костра"></div>
+          <div class="hud__item hud__embers" title="Искры — валюта для построек">
+            <span class="hud__spark" aria-hidden="true">✦</span><b id="hudEmbers">90</b><span id="hudEmbersWord">искр</span>
+          </div>
+          <div class="hud__spacer"></div>
+          <div class="hud__phase" id="hudPhase"><i aria-hidden="true"></i><span id="hudPhaseLabel">Подготовка</span><b id="hudTimer">0:25</b></div>
+          <div class="hud__tools">
+            <button class="tool-btn tool-btn--speed" id="speedBtn" type="button" aria-label="Скорость игры: 1×" title="Скорость игры">1×</button>
+            <button class="tool-btn" id="pauseBtn" type="button" aria-label="Пауза" title="Пауза (P)">
+              <svg class="ico" aria-hidden="true"><use href="#i-pause"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="board-wrap" id="boardWrap">
+          <canvas id="board" width="1200" height="720" tabindex="0" aria-label="Игровое поле: тропы идут через ночной лес к костру. Ставь постройки на клетки, чтобы защитить костёр.">Ваш браузер не поддерживает canvas — попробуйте открыть игру в современном браузере.</canvas>
+          <div class="boss-bar" id="bossBar" hidden>
+            <div class="boss-bar__head"><span>Кровавый страж</span><b id="bossHp">0%</b></div>
+            <div class="boss-bar__track"><i id="bossFill"></i></div>
+          </div>
+          <div class="board-announce" id="boardAnnounce" aria-live="polite"></div>
+          <div class="board-toast" id="boardToast" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="action-row">
+          <p class="hint" id="hint">Выбери постройку — и кликни по подходящей клетке.</p>
+          <div class="action-row__buttons">
+            <button class="demolish-btn" id="demolishBtn" type="button" aria-pressed="false" title="Снести постройку и вернуть половину цены (X)">
+              <svg class="ico" aria-hidden="true"><use href="#i-pick"></use></svg>
+              <span>Снести</span><kbd>X</kbd>
+            </button>
+            <button class="btn btn--primary start-btn" id="startNightBtn" type="button">
+              <span id="startNightLabel">Начать ночь</span><span class="start-btn__arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="shop" id="shop" role="group" aria-label="Постройки"></div>
+      </div>
+
+      <aside class="side">
+        <section class="side-card forecast" aria-labelledby="forecastTitle">
+          <header class="side-card__head">
+            <span class="side-kicker">Впереди</span>
+            <h2 id="forecastTitle">Ночь 1</h2>
+          </header>
+          <ul class="forecast-list" id="forecastList"></ul>
+          <p class="side-tip" id="forecastTip"></p>
+        </section>
+
+        <section class="side-card record" aria-labelledby="recordTitle">
+          <header class="side-card__head">
+            <span class="side-kicker">Летопись</span>
+            <h2 id="recordTitle">Твои ночи</h2>
+          </header>
+          <dl class="run-stats">
+            <div><dt>Пережито ночей</dt><dd id="statNights">0 / 7</dd></div>
+            <div><dt>Убито врагов</dt><dd id="statKills">0</dd></div>
+            <div><dt>Построек</dt><dd id="statBuilds">0</dd></div>
+          </dl>
+          <p class="best-line" id="bestLine">Рекордов пока нет — самое время начать.</p>
+          <button class="link-btn" id="recordsBtn" type="button">Хроника этого устройства <span aria-hidden="true">→</span></button>
+        </section>
+      </aside>
+    </section>
+
+    <section class="quick" aria-label="Коротко об игре">
+      <article class="quick__item">
+        <span class="quick__num">01</span>
+        <h3>Готовься</h3>
+        <p>Перед каждой ночью есть 25 секунд. Трать искры на башни и ловушки — или начни ночь раньше.</p>
+      </article>
+      <article class="quick__item">
+        <span class="quick__num">02</span>
+        <h3>Держи оборону</h3>
+        <p>Ночью всё атакует само. Твоя забота — заранее выбрать удачные места и не пропустить криперов.</p>
+      </article>
+      <article class="quick__item">
+        <span class="quick__num">03</span>
+        <h3>Выбирай награду</h3>
+        <p>После каждой ночи — одна из трёх карт улучшений. Собери оборону до кровавой луны и седьмой ночи.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__row">
+      <p><strong>VanillaNight</strong> · До рассвета</p>
+      <p class="footer__fine">Мини-игра про ночь, факелы и костёр. Не связана с Mojang Studios и Microsoft.</p>
+      <a href="../index.html">На главную</a>
+    </div>
+  </footer>
+</div>
+
+<div class="modal-layer" id="modalLayer" hidden>
+  <!-- Стартовый экран -->
+  <section class="modal modal--menu" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden>
+    <div class="menu-moon" aria-hidden="true">
+      <span class="menu-moon__disc"></span>
+      <span class="menu-moon__star menu-moon__star--1">✦</span>
+      <span class="menu-moon__star menu-moon__star--2">✧</span>
+      <span class="menu-moon__star menu-moon__star--3">✦</span>
+    </div>
+    <span class="eyebrow">VanillaNight · мини-игра</span>
+    <h2 id="menuTitle">До рассвета</h2>
+    <p class="modal-lead">Семь ночей. Один костёр. Расставляй факелы, волков и ловушки — и не дай тьме добраться до дома.</p>
+    <ol class="menu-steps">
+      <li><b>Стройся днём.</b> Башни — на траву, стены и шипы — на тропу.</li>
+      <li><b>Отбивайся ночью.</b> Всё атакует само, твоё дело — подготовка.</li>
+      <li><b>Выбирай награду.</b> Одна из трёх карт после каждой ночи.</li>
+    </ol>
+    <div class="start-form">
+      <label for="nameInput">Как записать тебя в летопись?</label>
+      <div class="start-form__row">
+        <input id="nameInput" name="nickname" type="text" maxlength="16" placeholder="Путник" autocomplete="nickname" spellcheck="false">
+        <button class="btn btn--primary" id="startBtn" type="button">Встретить ночь <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <p class="modal-fine" id="menuFine">Ночь дня · у всех одинаковый лес и волны</p>
+    <p class="menu-best" id="menuBest" hidden></p>
+    <div class="menu-links">
+      <button class="link-btn" id="menuHelpBtn" type="button">Как играть подробнее</button>
+    </div>
+  </section>
+
+  <!-- Правила -->
+  <section class="modal modal--help" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <button class="modal-x" id="helpClose" type="button" aria-label="Закрыть правила">
+      <svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+    <span class="eyebrow">Как играть</span>
+    <h2 id="helpTitle">До рассвета за три шага</h2>
+    <ol class="help-steps">
+      <li><b>Готовься днём.</b> До начала ночи есть 25 секунд. Выбери постройку и кликни по клетке: башни ставятся на траву, стены и шипы — на тропу.</li>
+      <li><b>Держи оборону ночью.</b> Башни стреляют сами. Враги идут по тропам к костру: если он потеряет все сердца — забег окончен.</li>
+      <li><b>Выбирай улучшение.</b> После каждой ночи бери одну из трёх карт. Продержись семь ночей — седьмая станет кровавой луной.</li>
+    </ol>
+    <div class="help-grid">
+      <div>
+        <h3>Постройки</h3>
+        <ul class="help-list" id="helpTowers"></ul>
+      </div>
+      <div>
+        <h3>Кто идёт к костру</h3>
+        <ul class="help-list help-list--enemies" id="helpEnemies"></ul>
+      </div>
+    </div>
+    <p class="help-note">Снос возвращает половину цены. Стены сами чинятся к утру. Строить и сносить можно только в подготовке.</p>
+    <div class="help-keys">
+      <kbd>1</kbd>–<kbd>5</kbd> — постройка <span>·</span> <kbd>X</kbd> — снести <span>·</span> <kbd>P</kbd> — пауза <span>·</span> <kbd>Esc</kbd> — отмена
+    </div>
+  </section>
+
+  <!-- Пауза -->
+  <section class="modal modal--small" id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+    <span class="eyebrow">Передышка</span>
+    <h2 id="pauseTitle">Пауза</h2>
+    <p class="modal-lead">Ночь подождёт. Враги тоже.</p>
+    <div class="modal-actions modal-actions--center">
+      <button class="btn btn--primary" id="pauseResume" type="button">Продолжить</button>
+      <button class="btn btn--ghost" id="pauseRestart" type="button">Начать заново</button>
+    </div>
+  </section>
+
+  <!-- Награда за ночь -->
+  <section class="modal modal--reward" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="rewardTitle" hidden>
+    <span class="eyebrow" id="rewardEyebrow">Рассвет близко</span>
+    <h2 id="rewardTitle">Ночь 1 пережита</h2>
+    <p class="modal-lead" id="rewardLead">Выбери одну карту — она останется до конца забега.</p>
+    <div class="reward-summary" id="rewardSummary"></div>
+    <div class="reward-cards" id="rewardCards"></div>
+    <p class="modal-fine">Следующая ночь начнётся сразу после выбора. Перед ней снова будет 25 секунд на подготовку.</p>
+  </section>
+
+  <!-- Победа / поражение -->
+  <section class="modal modal--final" id="finalModal" role="dialog" aria-modal="true" aria-labelledby="finalTitle" hidden>
+    <div class="final-emblem" id="finalEmblem" aria-hidden="true">☀</div>
+    <span class="eyebrow" id="finalEyebrow">Итог ночи</span>
+    <h2 id="finalTitle">Рассвет встречен!</h2>
+    <p class="modal-lead" id="finalLead"></p>
+    <div class="result-stats" id="finalStats"></div>
+    <p class="new-record" id="finalRecord" hidden>Новый рекорд этого устройства!</p>
+    <div class="modal-actions">
+      <button class="btn btn--primary" id="againBtn" type="button">Сыграть ещё раз</button>
+      <button class="btn btn--ghost" id="shareBtn" type="button">Поделиться результатом</button>
+      <a class="btn btn--quiet" href="../index.html">На сайт</a>
+    </div>
+  </section>
+
+  <!-- Хроника устройства -->
+  <section class="modal modal--records" id="recordsModal" role="dialog" aria-modal="true" aria-labelledby="recordsTitle" hidden>
+    <button class="modal-x" id="recordsClose" type="button" aria-label="Закрыть хронику">
+      <svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+    <span class="eyebrow">Только это устройство</span>
+    <h2 id="recordsTitle">Хроника ночей</h2>
+    <p class="modal-lead">Лучшие забеги хранятся в этом браузере. Они не отправляются на сервер.</p>
+    <ol class="records-list" id="recordsList"></ol>
+    <p class="records-empty" id="recordsEmpty">Пока здесь тихо. Первая пережитая ночь появится в хронике.</p>
+    <p class="modal-fine">Счёт растёт за убитых врагов, пережитые ночи, сохранённые сердца и встреченный рассвет.</p>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div class="noscript">Для игры «До рассвета» нужен включённый JavaScript.</div>
+</noscript>
+
+<script src="engine.js?v=1"></script>
+<script src="render.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
