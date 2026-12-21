@@ -8,7 +8,7 @@
   const COLS = 15;
   const ROWS = 9;
   const TILE = 80;
-  const TOTAL_NIGHTS = 7;
+  const TOTAL_NIGHTS = 8;
   const PREP_TIME = 25;
   const START_EMBERS = 90;
   const START_HEARTS = 3;
@@ -246,6 +246,16 @@
       wallDps: 0,
       color: '#c4b5fd',
     },
+    witch: {
+      name: 'Ведьма',
+      role: 'Проклинает башни рядом',
+      hp: 58,
+      speed: 0.78,
+      reward: 3,
+      heartDamage: 1,
+      wallDps: 12,
+      color: '#e879f9',
+    },
     boss: {
       name: 'Бишкек',
       role: 'Хозяин кровавой луны',
@@ -255,6 +265,16 @@
       heartDamage: 3,
       wallDps: 65,
       color: '#fb7185',
+    },
+    lanzri: {
+      name: 'Lanzri',
+      role: 'Сильный историк из HoI: проклинает башни, зовёт войска и переписывает историю',
+      hp: 880,
+      speed: 0.34,
+      reward: 20,
+      heartDamage: 4,
+      wallDps: 75,
+      color: '#60a5fa',
     },
   };
 
@@ -273,9 +293,9 @@
       speedMul: 1.0,
       tip: 'Стена на тропе задерживает врагов под огнём факелов.',
       groups: [
-        { type: 'zombie', count: 10, start: 0.5, gap: 1.15 },
-        { type: 'skeleton', count: 5, start: 5.5, gap: 0.95 },
-        { type: 'creeper', count: 2, start: 11, gap: 2.1 },
+        { type: 'zombie', count: 10, start: 0.5, gap: 1.1 },
+        { type: 'skeleton', count: 5, start: 5.2, gap: 0.9 },
+        { type: 'creeper', count: 2, start: 10.5, gap: 1.9 },
       ],
     },
     {
@@ -283,8 +303,8 @@
       speedMul: 1.0,
       tip: 'Криперы отнимают два сердца, а призраки проходят сквозь стены. Держи тропу под огнём.',
       groups: [
-        { type: 'zombie', count: 12, start: 0.5, gap: 1.05 },
-        { type: 'skeleton', count: 7, start: 4.5, gap: 0.85 },
+        { type: 'zombie', count: 12, start: 0.5, gap: 1.03 },
+        { type: 'skeleton', count: 7, start: 4.3, gap: 0.82 },
         { type: 'creeper', count: 4, start: 10, gap: 1.9 },
         { type: 'ghost', count: 1, start: 13, gap: 2 },
       ],
@@ -294,47 +314,80 @@
       speedMul: 1.02,
       tip: 'Волки быстро кусают одиночек. Прикрой ими дальние повороты.',
       groups: [
-        { type: 'zombie', count: 14, start: 0.5, gap: 0.95 },
-        { type: 'skeleton', count: 9, start: 4, gap: 0.8 },
-        { type: 'creeper', count: 6, start: 9.5, gap: 1.65 },
-        { type: 'ghost', count: 2, start: 12.5, gap: 2.2 },
+        { type: 'zombie', count: 14, start: 0.5, gap: 0.94 },
+        { type: 'skeleton', count: 9, start: 3.8, gap: 0.78 },
+        { type: 'creeper', count: 6, start: 9, gap: 1.55 },
+        { type: 'ghost', count: 2, start: 12, gap: 2.1 },
+        { type: 'witch', count: 1, start: 13, gap: 2.4 },
       ],
     },
     {
       hpMul: 2.1,
       speedMul: 1.04,
-      tip: 'Не жалей искр на подготовку — ночь будет долгой.',
+      tip: 'Ведьмы проклинают ближайшие башни — не ставь всё в одну точку.',
       groups: [
-        { type: 'zombie', count: 16, start: 0.5, gap: 0.88 },
-        { type: 'skeleton', count: 11, start: 4, gap: 0.72 },
-        { type: 'creeper', count: 8, start: 9, gap: 1.45 },
-        { type: 'ghost', count: 3, start: 11, gap: 2 },
+        { type: 'zombie', count: 17, start: 0.5, gap: 0.86 },
+        { type: 'skeleton', count: 11, start: 3.5, gap: 0.7 },
+        { type: 'creeper', count: 8, start: 8.5, gap: 1.42 },
+        { type: 'ghost', count: 3, start: 10.5, gap: 1.9 },
+        { type: 'witch', count: 2, start: 11.5, gap: 2.3 },
       ],
     },
     {
-      hpMul: 2.5,
+      hpMul: 2.7,
       speedMul: 1.06,
       tip: 'Последняя перед рассветом. Укрепи самый слабый участок тропы.',
       groups: [
-        { type: 'zombie', count: 18, start: 0.5, gap: 0.82 },
-        { type: 'skeleton', count: 13, start: 3.5, gap: 0.66 },
-        { type: 'creeper', count: 10, start: 8.5, gap: 1.3 },
+        { type: 'zombie', count: 19, start: 0.5, gap: 0.8 },
+        { type: 'skeleton', count: 14, start: 3, gap: 0.64 },
+        { type: 'creeper', count: 10, start: 8, gap: 1.28 },
         { type: 'ghost', count: 4, start: 10, gap: 1.8 },
+        { type: 'witch', count: 3, start: 9.5, gap: 2.0 },
       ],
     },
     {
-      hpMul: 2.9,
+      hpMul: 3.25,
       speedMul: 1.05,
-      tip: 'Кровавая луна. Бишкек вышел на тропу — задержи его стеной и добей до костра. Призраки стен не боятся.',
+      tip: 'Кровавая луна. Бишкек впадает в ярость на половине здоровья и зовёт призраков. Призраки стен не боятся.',
       groups: [
-        { type: 'zombie', count: 20, start: 0.5, gap: 0.78 },
-        { type: 'skeleton', count: 15, start: 3, gap: 0.6 },
-        { type: 'creeper', count: 12, start: 7.5, gap: 1.2 },
+        { type: 'zombie', count: 22, start: 0.5, gap: 0.75 },
+        { type: 'skeleton', count: 16, start: 2.5, gap: 0.6 },
+        { type: 'creeper', count: 12, start: 7.5, gap: 1.22 },
         { type: 'ghost', count: 5, start: 9, gap: 1.7 },
+        { type: 'witch', count: 4, start: 9, gap: 1.9 },
         { type: 'boss', count: 1, start: 12, gap: 3 },
       ],
     },
+    {
+      hpMul: 3.5,
+      speedMul: 1.05,
+      tip: 'Lanzri — сильный историк из HoI. Он проклинает башни, на 75/50/25% здоровья зовёт подкрепление, а на 35% — переписывает историю.',
+      groups: [
+        { type: 'zombie', count: 24, start: 0.5, gap: 0.74 },
+        { type: 'skeleton', count: 17, start: 2.5, gap: 0.59 },
+        { type: 'creeper', count: 13, start: 7.2, gap: 1.19 },
+        { type: 'ghost', count: 6, start: 8.8, gap: 1.65 },
+        { type: 'witch', count: 5, start: 8.8, gap: 1.8 },
+        { type: 'lanzri', count: 1, start: 12.5, gap: 3 },
+      ],
+    },
   ];
+
+  const NIGHT_MODS = {
+    2: { name: 'Туман', desc: 'Радиус факелов и маяков −10%.', rangeMul: 0.9 },
+    3: { name: 'Полнолуние', desc: '+1 искра за каждого убитого врага.', rewardBonus: 1 },
+    4: { name: 'Час ведьм', desc: 'В лесу появляются ведьмы — они проклинают ближайшие башни.', speedMul: 1 },
+    5: { name: 'Густой туман', desc: 'Радиус факелов и маяков −15%.', rangeMul: 0.85 },
+    6: { name: 'Кровавый ветер', desc: 'Скорость врагов +10%.', speedMul: 1.1 },
+    7: { name: 'Кровавая луна', desc: 'Скорость врагов +8%. Бишкек в ярости на половине здоровья.', speedMul: 1.08 },
+    8: { name: 'Экзамен по истории', desc: 'Скорость врагов +8%. Lanzri проверяет оборону на прочность.', speedMul: 1.08 },
+  };
+
+  function getNightModifier(night) {
+    const m = NIGHT_MODS[night];
+    if (!m) return { name: 'Тихая ночь', desc: 'Без особых примет.', rangeMul: 1, speedMul: 1, rewardBonus: 0 };
+    return { name: m.name, desc: m.desc, rangeMul: m.rangeMul || 1, speedMul: m.speedMul || 1, rewardBonus: m.rewardBonus || 0 };
+  }
 
   /* ------------------------------------------------------------------ */
   /*  Улучшения                                                          */
@@ -419,10 +472,11 @@
 
   function statsFor(run, type) {
     const up = (run && run.up) || {};
+    const mod = getNightModifier(run && run.night);
     if (type === 'torch') {
       return {
         damage: 4.2 * (1 + 0.25 * (up.torchDmg || 0)),
-        range: 1.65 * (1 + 0.12 * (up.torchRange || 0)),
+        range: 1.65 * (1 + 0.12 * (up.torchRange || 0)) * mod.rangeMul,
         interval: 0.5,
       };
     }
@@ -437,7 +491,7 @@
     if (type === 'beacon') {
       return {
         damage: 16 * (1 + 0.25 * (up.beaconDmg || 0)),
-        range: 3.8,
+        range: 3.8 * mod.rangeMul,
         interval: 1.05,
       };
     }
@@ -699,7 +753,7 @@
       night: night,
       counts: countWave(night),
       tip: wave.tip,
-      isBoss: !!wave.groups.find(function (g) { return g.type === 'boss'; }),
+      isBoss: !!wave.groups.find(function (g) { return g.type === 'boss' || g.type === 'lanzri'; }),
     };
   }
 
@@ -713,7 +767,7 @@
     wave.groups.forEach(function (group, groupIndex) {
       for (let i = 0; i < group.count; i++) {
         let lane;
-        if (group.type === 'boss') {
+        if (group.type === 'boss' || group.type === 'lanzri') {
           lane = (laneCounter + groupIndex + i) % laneCount;
         } else {
           lane = (laneCounter + i) % laneCount;
@@ -744,7 +798,7 @@
       p: 0,
       hp: hp,
       maxHp: hp,
-      speed: def.speed * (wave.speedMul || 1),
+      speed: def.speed * (wave.speedMul || 1) * getNightModifier(run.night).speedMul,
       reward: def.reward,
       heartDamage: def.heartDamage,
       wallDps: def.wallDps,
@@ -753,15 +807,21 @@
       hitT: 0,
       slowT: 0,
       slowPower: 0,
+      hexCd: entry.type === 'witch' ? 1.3 : entry.type === 'lanzri' ? 2 : 0,
+      summonStage: 0,
+      rewriteUsed: false,
+      enraged: false,
       wallFx: 0,
       dead: false,
       escaped: false,
     };
     run.enemies.push(e);
-    if (entry.type === 'boss') {
-      run.events.push('bossSpawn');
-      addPulse(run, e.x, e.y, 0.2, 2.0, '251,113,133', 0.8, 4);
-      addSparks(run, e.x, e.y, '251,113,133', 16, 2.0, 0.8);
+    if (entry.type === 'boss' || entry.type === 'lanzri') {
+      const isLanzri = entry.type === 'lanzri';
+      run.events.push(isLanzri ? 'lanzriSpawn' : 'bossSpawn');
+      const rgb = isLanzri ? '96,165,250' : '251,113,133';
+      addPulse(run, e.x, e.y, 0.2, 2.0, rgb, 0.8, 4);
+      addSparks(run, e.x, e.y, rgb, 16, 2.0, 0.8);
     }
     return e;
   }
@@ -778,6 +838,7 @@
     run.spawnPlan = buildSpawnPlan(run);
     run.enemies = [];
     run.lastLoot = null;
+    run.buildings.forEach(function (b) { b.stun = 0; });
     run.events.push('nightStart');
     return true;
   }
@@ -789,23 +850,121 @@
     if (amount >= 8) {
       addText(run, enemy.x, enemy.y - 0.35, String(Math.round(amount)), '#ffe9bd', 13, 0.55);
     }
+    if (enemy.type === 'boss' && enemy.hp > 0 && !enemy.enraged && enemy.hp <= enemy.maxHp * 0.5) {
+      enrageBoss(run, enemy);
+    }
+    if (enemy.type === 'lanzri' && enemy.hp > 0) {
+      lanzriThresholds(run, enemy);
+    }
     if (enemy.hp <= 0) {
       enemy.hp = 0;
       enemy.dead = true;
       run.kills += 1;
       run.nightKills += 1;
-      run.embers += enemy.reward || 0;
-      addText(run, enemy.x, enemy.y - 0.3, '+' + (enemy.reward || 0), '#ffd166', 13, 0.8);
+      const gain = (enemy.reward || 0) + (getNightModifier(run.night).rewardBonus || 0);
+      run.embers += gain;
+      addText(run, enemy.x, enemy.y - 0.3, '+' + gain, '#ffd166', 13, 0.8);
       const isBoss = enemy.type === 'boss';
-      addSparks(run, enemy.x, enemy.y, isBoss ? '251,113,133' : '255,196,110', isBoss ? 24 : 6, isBoss ? 2.4 : 1.3, isBoss ? 0.9 : 0.45);
-      if (isBoss) {
-        addPulse(run, enemy.x, enemy.y, 0.2, 2.4, '251,113,133', 0.7, 4);
-        addText(run, enemy.x, enemy.y - 0.8, 'Бишкек пал!', '#ffe1d6', 18, 1.3);
-        run.events.push('bossKill');
+      const isLanzri = enemy.type === 'lanzri';
+      const isBig = isBoss || isLanzri;
+      const rgb = isLanzri ? '96,165,250' : '251,113,133';
+      addSparks(run, enemy.x, enemy.y, isBig ? rgb : '255,196,110', isBig ? 24 : 6, isBig ? 2.4 : 1.3, isBig ? 0.9 : 0.45);
+      if (isBig) {
+        addPulse(run, enemy.x, enemy.y, 0.2, 2.4, rgb, 0.7, 4);
+        addText(run, enemy.x, enemy.y - 0.8, isLanzri ? 'Lanzri пал!' : 'Бишкек пал!', '#ffe1d6', 18, 1.3);
+        run.events.push(isLanzri ? 'lanzriKill' : 'bossKill');
       } else {
         run.events.push('kill');
       }
       if (source === 'spikes') run.events.push('killSpike');
+    }
+  }
+
+  function enrageBoss(run, boss) {
+    if (!boss || boss.enraged) return;
+    boss.enraged = true;
+    boss.speed *= 1.35;
+    addText(run, boss.x, boss.y - 1, 'Бишкек в ярости!', '#fecdd3', 18, 1.4);
+    addPulse(run, boss.x, boss.y, 0.3, 2.6, '251,113,133', 0.7, 4);
+    addSparks(run, boss.x, boss.y, '251,113,133', 18, 2.2, 0.8);
+    const laneCount = getMap(run).lanes.length;
+    for (let k = 0; k < 2; k++) {
+      spawnEnemy(run, { type: 'ghost', lane: (boss.lane + k) % laneCount });
+    }
+    run.events.push('bossEnrage');
+  }
+
+  function lanzriThresholds(run, e) {
+    if (!e || e.dead) return;
+    if (!e.rewriteUsed && e.hp <= e.maxHp * 0.35) {
+      e.rewriteUsed = true;
+      e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.12);
+      e.speed *= 1.18;
+      e.enraged = true;
+      addText(run, e.x, e.y - 1, 'История переписана!', '#bfdbfe', 18, 1.4);
+      addPulse(run, e.x, e.y, 0.3, 2.8, '96,165,250', 0.7, 4);
+      addSparks(run, e.x, e.y, '96,165,250', 18, 2.2, 0.8);
+      run.events.push('lanzriRewrite');
+    }
+    while (e.summonStage < 3 && e.hp > 0 && e.hp <= e.maxHp * (1 - 0.25 * (e.summonStage + 1))) {
+      e.summonStage += 1;
+      const laneCount = getMap(run).lanes.length;
+      const squads = [
+        ['zombie', 'zombie'],
+        ['skeleton', 'skeleton', 'ghost'],
+        ['creeper', 'skeleton', 'ghost'],
+      ][e.summonStage - 1];
+      squads.forEach(function (type, k) {
+        spawnEnemy(run, { type: type, lane: (e.lane + k + e.summonStage) % laneCount });
+      });
+      addText(run, e.x, e.y - 0.7, 'Мобилизация!', '#bfdbfe', 17, 1.2);
+      addPulse(run, e.x, e.y, 0.3, 2.2, '96,165,250', 0.6, 3.5);
+      run.events.push('lanzriSummon');
+    }
+  }
+
+  function enemyAbilities(run, dt) {
+    const buildings = run.buildings;
+    for (let i = 0; i < run.enemies.length; i++) {
+      const e = run.enemies[i];
+      if (e.dead || e.escaped) continue;
+      const isWitch = e.type === 'witch';
+      const isLanzri = e.type === 'lanzri';
+      if (!isWitch && !isLanzri) continue;
+      if (e.hexCd > 0) {
+        e.hexCd -= dt;
+        if (e.hexCd > 0) continue;
+      }
+      const radius = isWitch ? 2.5 : 3.6;
+      const maxTargets = isWitch ? 1 : 2;
+      const stunTime = isWitch ? 1.8 : 2;
+      const cooldown = isWitch ? 5.6 : 6.8;
+      const rgb = isWitch ? '232,121,249' : '96,165,250';
+      const found = [];
+      for (let j = 0; j < buildings.length; j++) {
+        const b = buildings[j];
+        if (b.type === 'wall' || b.type === 'spikes') continue;
+        if ((b.stun || 0) > 0) continue;
+        const d = Math.hypot(b.x + 0.5 - e.x, b.y + 0.5 - e.y);
+        if (d <= radius) found.push({ b: b, d: d });
+      }
+      found.sort(function (a, b) { return a.d - b.d; });
+      const targets = found.slice(0, maxTargets);
+      if (targets.length) {
+        targets.forEach(function (t, k) {
+          t.b.stun = stunTime;
+          pushFx(run, {
+            kind: 'beam', x1: e.x, y1: e.y, x2: t.b.x + 0.5, y2: t.b.y + 0.5,
+            ttl: 0.3, life: 0.3, width: isLanzri ? 4 : 3.5, color: rgb,
+          });
+          addPulse(run, t.b.x + 0.5, t.b.y + 0.5, 0.15, 0.95, rgb, 0.35, 2.4);
+          if (k === 0) addText(run, t.b.x + 0.5, t.b.y + 0.25, isLanzri ? 'Пересмотр!' : 'Проклятие!', isLanzri ? '#bfdbfe' : '#f0abfc', 13, 0.8);
+        });
+        e.hexCd = cooldown;
+        run.events.push(isLanzri ? 'lanzriHex' : 'hex');
+      } else {
+        e.hexCd = 0.7;
+      }
     }
   }
 
@@ -835,6 +994,10 @@
     const buildings = run.buildings;
     for (let i = 0; i < buildings.length; i++) {
       const b = buildings[i];
+      if (b.stun > 0) {
+        b.stun = Math.max(0, b.stun - dt);
+        continue;
+      }
       if (b.type === 'wall') continue;
       if (b.cd > 0) b.cd = Math.max(0, b.cd - dt);
       const st = statsFor(run, b.type);
@@ -993,7 +1156,7 @@
     }
     enemy.escaped = true;
     run.leaks += 1;
-    addSparks(run, enemy.x, enemy.y, enemy.type === 'boss' ? '251,113,133' : enemy.type === 'ghost' ? '196,181,253' : '255,150,90', 8, 1.8, 0.55);
+    addSparks(run, enemy.x, enemy.y, enemy.type === 'boss' ? '251,113,133' : enemy.type === 'lanzri' ? '96,165,250' : enemy.type === 'ghost' ? '196,181,253' : '255,150,90', 8, 1.8, 0.55);
   }
 
   function useNimbus(run) {
@@ -1072,6 +1235,7 @@
     const wallStats = statsFor(run, 'wall');
     run.buildings.forEach(function (b) {
       b.cd = 0;
+      b.stun = 0;
       if (b.type === 'wall') b.hp = wallStats.hp;
     });
     run.events.push('choose');
@@ -1087,6 +1251,7 @@
       run.spawnIndex += 1;
     }
 
+    enemyAbilities(run, dt);
     towersAct(run, dt);
     moveEnemies(run, dt);
 
@@ -1185,6 +1350,7 @@
     takeEvents: takeEvents,
     nimbusStats: nimbusStats,
     useNimbus: useNimbus,
+    getNightModifier: getNightModifier,
   };
 
   if (typeof module !== 'undefined' && module.exports) {

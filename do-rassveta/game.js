@@ -18,8 +18,13 @@
   const EMBER_WORD = ['искра', 'искры', 'искр'];
   const ENEMY_WORD = ['враг', 'врага', 'врагов'];
   const ICON_BY_TYPE = { torch: 'i-torch', wolf: 'i-wolf', beacon: 'i-beacon', wall: 'i-wall', spikes: 'i-spikes' };
-  const ENEMY_ORDER = ['zombie', 'skeleton', 'creeper', 'ghost', 'boss'];
+  const ENEMY_ORDER = ['zombie', 'skeleton', 'creeper', 'ghost', 'witch', 'boss', 'lanzri'];
   const TOOL_RGB = { torch: '251,191,36', wolf: '196,214,245', beacon: '103,232,249', wall: '214,165,107', spikes: '196,181,253' };
+  const LB_KEY = 'vndawn-lb-09d4a6dfdc4a0fc64cb25e05';
+  const LB_READ = 'https://textdb.online/' + LB_KEY;
+  const LB_UPDATE = 'https://textdb.online/update';
+  const LB_KEEP = 100;
+  const OUTBOX_KEY = 'vn-dawn-outbox-v1';
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function plural(n, forms) {
@@ -45,6 +50,10 @@
     const s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
     return s || 'Путник';
   }
+  function makeId() {
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+  }
+  function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
 
   /* ------------------------------------------------------------------ */
   /*  Профиль (localStorage)                                             */
@@ -77,6 +86,7 @@
   }
   function addRecord() {
     const rec = {
+      id: makeId(),
       name: cleanName(profile.name),
       score: E.computeScore(run),
       nights: run.nightsCleared,
@@ -85,13 +95,14 @@
       hearts: run.hearts,
       seedKey: run.seedKey,
       mapIndex: run.mapIndex,
+      at: Date.now(),
     };
     const prevBest = profile.records.length ? profile.records[0].score : -1;
     profile.records.push(rec);
     profile.records.sort(recordSort);
     profile.records = profile.records.slice(0, 10);
     saveProfile();
-    return { isRecord: rec.score > 0 && rec.score > prevBest, rank: profile.records.indexOf(rec) };
+    return { isRecord: rec.score > 0 && rec.score > prevBest, rank: profile.records.indexOf(rec), rec: rec };
   }
   function dateLabelForKey(seedKey) {
     const d = new Date(seedKey + 'T12:00:00Z');
@@ -105,6 +116,131 @@
       return;
     }
     setText($('bestLine'), 'Лучший забег: ' + fmtScore(rec.score) + ' очков · ' + rec.nights + ' ' + plural(rec.nights, NIGHT_WORD) + ' · ' + rec.name);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Общая таблица лидеров (TextDB.online, без сервера)                  */
+  /* ------------------------------------------------------------------ */
+
+  function sortBoard(a, b) {
+    return (b.score - a.score) || ((b.victory ? 1 : 0) - (a.victory ? 1 : 0)) || (b.nights - a.nights) || (a.at - b.at);
+  }
+
+  function sanitizeEntry(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const score = Number(raw.score);
+    if (!isFinite(score) || score < 0 || score > 10000000) return null;
+    const name = cleanName(raw.name);
+    const nights = clamp(Math.floor(Number(raw.nights) || 0), 0, E.TOTAL_NIGHTS);
+    const kills = clamp(Math.floor(Number(raw.kills) || 0), 0, 100000);
+    const hearts = clamp(Math.floor(Number(raw.hearts) || 0), 0, 10);
+    const victory = !!raw.victory;
+    const seedKey = typeof raw.seedKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.seedKey) ? raw.seedKey : '';
+    let mapIndex = Number.isInteger(raw.mapIndex) ? raw.mapIndex : 0;
+    mapIndex = ((mapIndex % E.MAPS.length) + E.MAPS.length) % E.MAPS.length;
+    const at = Number.isFinite(Number(raw.at)) ? Number(raw.at) : 0;
+    const id = (typeof raw.id === 'string' && raw.id.length >= 4 && raw.id.length <= 64)
+      ? raw.id
+      : 'local-' + E.hashStr(name + '|' + score + '|' + seedKey + '|' + at).toString(36);
+    return { id: id, name: name, score: score, nights: nights, victory: victory, kills: kills, hearts: hearts, seedKey: seedKey, mapIndex: mapIndex, at: at };
+  }
+
+  function mergeBoard(list) {
+    const byId = new Map();
+    (list || []).forEach(function (raw) {
+      const e = sanitizeEntry(raw);
+      if (e) byId.set(e.id, e);
+    });
+    return Array.from(byId.values()).sort(sortBoard).slice(0, LB_KEEP);
+  }
+
+  function readOutbox() {
+    try {
+      const a = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]');
+      return Array.isArray(a) ? a.map(sanitizeEntry).filter(Boolean).slice(0, 20) : [];
+    } catch (e) { return []; }
+  }
+  function writeOutbox(list) {
+    try { localStorage.setItem(OUTBOX_KEY, JSON.stringify((list || []).slice(0, 20))); } catch (e) { /* ignore */ }
+  }
+
+  async function fetchBoard() {
+    const r = await fetch(LB_READ + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('board http ' + r.status);
+    const text = await r.text();
+    if (!text || !text.trim()) return [];
+    const obj = JSON.parse(text);
+    const arr = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.entries) ? obj.entries : []);
+    return mergeBoard(arr);
+  }
+
+  async function writeBoard(entries) {
+    const payload = JSON.stringify({ v: 1, updatedAt: Date.now(), entries: entries });
+    const body = 'key=' + encodeURIComponent(LB_KEY) + '&value=' + encodeURIComponent(payload);
+    const r = await fetch(LB_UPDATE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body,
+    });
+    if (!r.ok) throw new Error('update http ' + r.status);
+    let j = null;
+    try { j = await r.json(); } catch (e) { /* ignore */ }
+    if (!j || j.status !== 1) throw new Error('update rejected');
+  }
+
+  async function submitEntry(raw) {
+    const entry = sanitizeEntry(raw);
+    if (!entry) return true;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const current = await fetchBoard();
+        if (current.some(function (e) { return e.id === entry.id; })) return true;
+        const merged = mergeBoard(current.concat([entry]));
+        await writeBoard(merged);
+        await sleep(280 + attempt * 320);
+        const stored = await fetchBoard();
+        if (stored.some(function (e) { return e.id === entry.id; })) return true;
+        if (stored.length >= LB_KEEP) return true;
+      } catch (e) { /* сеть недоступна — попробуем ещё раз */ }
+      await sleep(420 * (attempt + 1));
+    }
+    return false;
+  }
+
+  function queueOutbox(entry) {
+    const clean = sanitizeEntry(entry);
+    if (!clean) return;
+    const q = readOutbox();
+    if (!q.some(function (e) { return e.id === clean.id; })) q.push(clean);
+    writeOutbox(q);
+  }
+
+  let outboxFlushing = false;
+  async function flushOutbox() {
+    if (outboxFlushing) return;
+    const q = readOutbox();
+    if (!q.length) return;
+    outboxFlushing = true;
+    try {
+      const left = q.slice();
+      while (left.length) {
+        const ok = await submitEntry(left[0]);
+        if (!ok) break;
+        left.shift();
+        writeOutbox(left);
+      }
+    } finally { outboxFlushing = false; }
+  }
+
+  function submitRecord(entry) {
+    if (!entry) return;
+    submitEntry(entry).then(function (ok) {
+      if (ok) {
+        writeOutbox(readOutbox().filter(function (e) { return e.id !== entry.id; }));
+      } else {
+        queueOutbox(entry);
+      }
+    }).catch(function () { queueOutbox(entry); });
   }
 
   /* ------------------------------------------------------------------ */
@@ -178,7 +314,7 @@
   }
 
   const lastSoundAt = {};
-  const SOUND_THROTTLE = { torch: 100, wolf: 75, beacon: 110, kill: 60, wallHit: 140, spikes: 90 };
+  const SOUND_THROTTLE = { torch: 100, wolf: 75, beacon: 110, kill: 60, wallHit: 140, spikes: 90, hex: 140 };
 
   function playSound(name) {
     if (!profile.sound) return;
@@ -205,6 +341,10 @@
       case 'bossSpawn': tone(98, 0.9, 'sawtooth', 0.1, 0, 55); tone(146.8, 0.7, 'triangle', 0.08, 0.15, 73); noise(0.5, 0.09, 180, 0.6); break;
       case 'bossKill': tone(392, 0.25, 'triangle', 0.11); tone(523.3, 0.25, 'triangle', 0.1, 0.08); tone(784, 0.4, 'triangle', 0.1, 0.16); noise(0.3, 0.08, 500, 0.7); break;
       case 'nimbus': [523.3, 784, 1046.5, 1318.5].forEach(function (f, i) { tone(f, 0.28, 'sine', 0.065, i * 0.055); }); noise(0.45, 0.045, 1800, 1.2); break;
+      case 'hex': tone(330, 0.22, 'sine', 0.045, 0, 170); noise(0.14, 0.03, 1300, 1.2); break;
+      case 'bossEnrage': tone(90, 0.8, 'sawtooth', 0.11, 0, 45); tone(180, 0.6, 'square', 0.045, 0.1, 70); noise(0.5, 0.08, 220, 0.5); break;
+      case 'summon': tone(146.8, 0.35, 'triangle', 0.08, 0, 130); tone(196, 0.35, 'triangle', 0.07, 0.12); noise(0.3, 0.05, 300, 0.6); break;
+      case 'rewrite': [392, 329.6, 261.6, 392].forEach(function (f, i) { tone(f, 0.2, 'sine', 0.06, i * 0.08); }); noise(0.3, 0.04, 900, 1); break;
       case 'dawn': [523.3, 659.3, 784, 1046.5].forEach(function (f, i) { tone(f, 0.24, 'triangle', 0.07, i * 0.095); }); break;
       case 'reward': tone(523.3, 0.16, 'sine', 0.05); tone(784, 0.22, 'sine', 0.045, 0.08); break;
       case 'choose': tone(660, 0.1, 'triangle', 0.075); tone(880, 0.12, 'triangle', 0.06, 0.07); tone(1320, 0.2, 'sine', 0.05, 0.14); break;
@@ -258,9 +398,9 @@
     hudPhase: $('hudPhase'), hudPhaseLabel: $('hudPhaseLabel'), hudTimer: $('hudTimer'),
     speedBtn: $('speedBtn'), pauseBtn: $('pauseBtn'), demolishBtn: $('demolishBtn'), startNightBtn: $('startNightBtn'),
     nimbusBtn: $('nimbusBtn'), nimbusState: $('nimbusState'), upgradeList: $('upgradeList'), upgradeEmpty: $('upgradeEmpty'),
-    startNightLabel: $('startNightLabel'), hint: $('hint'), bossBar: $('bossBar'), bossFill: $('bossFill'), bossHp: $('bossHp'),
+    startNightLabel: $('startNightLabel'), hint: $('hint'), bossBar: $('bossBar'), bossFill: $('bossFill'), bossHp: $('bossHp'), bossName: $('bossName'),
     boardToast: $('boardToast'), boardAnnounce: $('boardAnnounce'), toast: $('toast'),
-    forecastTitle: $('forecastTitle'), forecastList: $('forecastList'), forecastTip: $('forecastTip'),
+    forecastTitle: $('forecastTitle'), forecastList: $('forecastList'), forecastTip: $('forecastTip'), forecastMod: $('forecastMod'),
     statNights: $('statNights'), statKills: $('statKills'), statBuilds: $('statBuilds'), bestLine: $('bestLine'),
     dayLabel: $('dayLabel'), daySeed: $('daySeed'), soundBtn: $('soundBtn'), soundLabel: $('soundLabel'),
     soundIconUse: $('soundIconUse'), helpBtn: $('helpBtn'), recordsBtn: $('recordsBtn'),
@@ -271,7 +411,7 @@
     rewardSummary: $('rewardSummary'), rewardCards: $('rewardCards'),
     finalEl: $('finalModal'), finalEmblem: $('finalEmblem'), finalEyebrow: $('finalEyebrow'), finalTitle: $('finalTitle'),
     finalLead: $('finalLead'), finalStats: $('finalStats'), finalRecord: $('finalRecord'), againBtn: $('againBtn'), shareBtn: $('shareBtn'),
-    recordsList: $('recordsList'), recordsEmpty: $('recordsEmpty'),
+    recordsList: $('recordsList'), recordsEmpty: $('recordsEmpty'), leaderboardRefresh: $('leaderboardRefresh'),
     helpTowers: $('helpTowers'), helpEnemies: $('helpEnemies'),
   };
 
@@ -462,7 +602,10 @@
         case 'nightStart':
           playSound('night');
           hideBoardToast();
-          announce(run.night === E.TOTAL_NIGHTS ? 'Кровавая луна' : 'Ночь ' + run.night, { boss: run.night === E.TOTAL_NIGHTS, ms: 1900 });
+          {
+            const nmod = E.getNightModifier(run.night);
+            announce(run.night >= 7 ? nmod.name : 'Ночь ' + run.night, { boss: run.night >= 7, ms: 1900 });
+          }
           break;
         case 'dawn':
           if (run.phase === 'reward') playSound('dawn');
@@ -497,6 +640,33 @@
           shake = Math.max(shake, 5);
           playSound('nimbus');
           break;
+        case 'hex': playSound('hex'); break;
+        case 'bossEnrage':
+          shake = Math.max(shake, 8);
+          playSound('bossEnrage');
+          announce('Бишкек в ярости!', { boss: true, ms: 1700 });
+          break;
+        case 'lanzriSpawn':
+          shake = Math.max(shake, 6);
+          playSound('bossSpawn');
+          announce('Lanzri вышел на тропу!', { boss: true, ms: 2100 });
+          break;
+        case 'lanzriSummon':
+          shake = Math.max(shake, 4);
+          playSound('summon');
+          announce('Lanzri зовёт подкрепление!', { boss: true, ms: 1400 });
+          break;
+        case 'lanzriRewrite':
+          shake = Math.max(shake, 6);
+          playSound('rewrite');
+          announce('Lanzri переписал историю!', { boss: true, ms: 1600 });
+          break;
+        case 'lanzriKill':
+          shake = Math.max(shake, 8);
+          playSound('bossKill');
+          announce('Lanzri пал!', { ms: 1700 });
+          break;
+        case 'lanzriHex': playSound('hex'); break;
         default: break;
       }
     }
@@ -602,9 +772,21 @@
     return m ? m[3] + '.' + m[2] : '—';
   }
 
-  function renderLeaderboard() {
+  function shortDateForEntry(rec) {
+    if (rec.seedKey) return shortDateForKey(rec.seedKey);
+    if (rec.at) {
+      const d = new Date(rec.at);
+      if (!isNaN(d.getTime())) {
+        return ('0' + d.getUTCDate()).slice(-2) + '.' + ('0' + (d.getUTCMonth() + 1)).slice(-2);
+      }
+    }
+    return '—';
+  }
+
+  function drawLeaderboard(rows, statusText) {
     els.recordsList.textContent = '';
-    if (!profile.records.length) {
+    const list = (rows || []).slice(0, 10);
+    if (!list.length) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
       td.colSpan = 6;
@@ -612,42 +794,80 @@
       td.textContent = 'Пока пусто — сыграй забег и займи первое место.';
       tr.appendChild(td);
       els.recordsList.appendChild(tr);
-      els.recordsEmpty.hidden = true;
-      return;
+    } else {
+      list.forEach(function (rec, i) {
+        const tr = document.createElement('tr');
+        tr.className = 'lb-row' + (i === 0 ? ' is-first' : '') + (i < 3 ? ' is-top' : '');
+        const rank = document.createElement('td');
+        rank.className = 'lb-rank';
+        rank.textContent = String(i + 1);
+        const info = document.createElement('td');
+        info.className = 'lb-player';
+        const nm = document.createElement('b');
+        nm.textContent = rec.name;
+        const detail = document.createElement('small');
+        detail.textContent = rec.victory ? 'рассвет встречен' : rec.nights + ' ' + plural(rec.nights, NIGHT_WORD) + ' пережито';
+        info.appendChild(nm);
+        info.appendChild(detail);
+        const score = document.createElement('td');
+        score.textContent = fmtScore(rec.score);
+        const nights = document.createElement('td');
+        nights.textContent = rec.nights + ' / ' + E.TOTAL_NIGHTS;
+        const kills = document.createElement('td');
+        kills.textContent = rec.kills == null ? '—' : String(rec.kills);
+        const date = document.createElement('td');
+        date.textContent = shortDateForEntry(rec);
+        const dl = rec.seedKey ? dateLabelForKey(rec.seedKey) : '';
+        const mn = rec.mapIndex != null && E.MAPS[rec.mapIndex] ? E.MAPS[rec.mapIndex].name : '';
+        date.title = (dl || mn) ? (dl + (dl && mn ? ' · ' : '') + mn) : '';
+        tr.appendChild(rank);
+        tr.appendChild(info);
+        tr.appendChild(score);
+        tr.appendChild(nights);
+        tr.appendChild(kills);
+        tr.appendChild(date);
+        els.recordsList.appendChild(tr);
+      });
     }
-    profile.records.forEach(function (rec, i) {
-      const tr = document.createElement('tr');
-      tr.className = 'lb-row' + (i === 0 ? ' is-first' : '') + (i < 3 ? ' is-top' : '');
-      const rank = document.createElement('td');
-      rank.className = 'lb-rank';
-      rank.textContent = String(i + 1);
-      const info = document.createElement('td');
-      info.className = 'lb-player';
-      const nm = document.createElement('b');
-      nm.textContent = rec.name;
-      const detail = document.createElement('small');
-      detail.textContent = rec.victory ? 'рассвет встречен' : rec.nights + ' ' + plural(rec.nights, NIGHT_WORD) + ' пережито';
-      info.appendChild(nm);
-      info.appendChild(detail);
-      const score = document.createElement('td');
-      score.textContent = fmtScore(rec.score);
-      const nights = document.createElement('td');
-      nights.textContent = rec.nights + ' / 7';
-      const kills = document.createElement('td');
-      kills.textContent = rec.kills == null ? '—' : String(rec.kills);
-      const date = document.createElement('td');
-      date.textContent = shortDateForKey(rec.seedKey);
-      date.title = dateLabelForKey(rec.seedKey || '') + (rec.mapIndex != null && E.MAPS[rec.mapIndex] ? ' · ' + E.MAPS[rec.mapIndex].name : '');
-      tr.appendChild(rank);
-      tr.appendChild(info);
-      tr.appendChild(score);
-      tr.appendChild(nights);
-      tr.appendChild(kills);
-      tr.appendChild(date);
-      els.recordsList.appendChild(tr);
-    });
-    els.recordsEmpty.hidden = profile.records.length >= 10;
-    els.recordsEmpty.textContent = 'Свободных мест в топ-10: ' + (10 - profile.records.length) + '. Сыграй ещё один забег, чтобы подняться выше.';
+    els.recordsEmpty.hidden = !statusText;
+    els.recordsEmpty.textContent = statusText || '';
+  }
+
+  let leaderboardRequest = 0;
+  async function refreshLeaderboard() {
+    const req = ++leaderboardRequest;
+    els.recordsEmpty.hidden = false;
+    els.recordsEmpty.textContent = 'Загружаю общую таблицу…';
+    try {
+      const board = await fetchBoard();
+      if (req !== leaderboardRequest || activeModal !== 'records') return;
+      const top = board.slice(0, 10);
+      const free = 10 - top.length;
+      drawLeaderboard(top, top.length
+        ? (free > 0 ? 'Общая таблица · свободных мест в топ-10: ' + free : 'Общая таблица · топ-10')
+        : 'Пока пусто — стань первым в общей таблице.');
+    } catch (e) {
+      if (req !== leaderboardRequest || activeModal !== 'records') return;
+      drawLeaderboard(mergeBoard(profile.records).slice(0, 10), 'Общая таблица сейчас недоступна — показаны результаты этого устройства.');
+    }
+  }
+
+  function openLeaderboard() {
+    els.recordsList.textContent = '';
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 6;
+    td.className = 'lb-empty-cell';
+    td.textContent = 'Загружаю общую таблицу…';
+    tr.appendChild(td);
+    els.recordsList.appendChild(tr);
+    els.recordsEmpty.hidden = true;
+    els.recordsEmpty.textContent = '';
+    showModal('records', '#recordsClose');
+    refreshLeaderboard();
+    flushOutbox().then(function () {
+      if (activeModal === 'records') refreshLeaderboard();
+    }).catch(function () {});
   }
 
   function showFinalModal() {
@@ -666,12 +886,12 @@
     els.finalEyebrow.textContent = win ? 'Рассвет встречен' : 'Ночь оказалась сильнее';
     els.finalTitle.textContent = win ? 'Рассвет встречен!' : 'Костёр погас';
     els.finalLead.textContent = win
-      ? 'Кровавая луна растаяла, а Бишкек ушёл ни с чем. Поселение выстояло семь ночей — и встретило солнце.'
-      : 'Ты продержался ' + run.nightsCleared + ' ' + plural(run.nightsCleared, NIGHT_WORD) + ' из 7. В следующий раз факелов будет больше.';
+      ? 'Кровавая луна растаяла, Бишкек пал, а Lanzri не сдал экзамен. Поселение выстояло восемь ночей — и встретило солнце.'
+      : 'Ты продержался ' + run.nightsCleared + ' ' + plural(run.nightsCleared, NIGHT_WORD) + ' из ' + E.TOTAL_NIGHTS + '. В следующий раз факелов будет больше.';
     els.finalStats.textContent = '';
     const stats = [
       [fmtScore(score), 'очков'],
-      [run.nightsCleared + ' / 7', 'ночей пережито'],
+      [run.nightsCleared + ' / ' + E.TOTAL_NIGHTS, 'ночей пережито'],
       [String(run.kills), 'врагов убито'],
       [run.hearts + ' / ' + run.maxHearts, 'сердец осталось'],
     ];
@@ -689,7 +909,8 @@
     els.finalRecord.hidden = !(result.isRecord || result.rank >= 0);
     els.finalRecord.textContent = result.isRecord
       ? 'Новый рекорд этого устройства!'
-      : result.rank >= 0 ? 'Место в таблице лидеров: ' + (result.rank + 1) : 'Пока не в топ-10 таблицы';
+      : result.rank >= 0 ? 'В локальном топ-10: #' + (result.rank + 1) : 'Пока не в локальном топ-10';
+    if (result.rec && result.rec.score > 0) submitRecord(result.rec);
     updateBestLine();
     els.rewardCards.textContent = '';
     showModal('final', '#againBtn');
@@ -710,8 +931,8 @@
     if (!lastFinal) return '';
     const f = lastFinal;
     const head = f.win
-      ? 'VanillaNight · До рассвета\nРассвет встречен! 7 / 7 ночей, Бишкек пал.'
-      : 'VanillaNight · До рассвета\nПродержался ' + f.nights + ' ' + plural(f.nights, NIGHT_WORD) + ' из 7.';
+      ? 'VanillaNight · До рассвета\nРассвет встречен! ' + E.TOTAL_NIGHTS + ' / ' + E.TOTAL_NIGHTS + ' ночей, Бишкек и Lanzri пали.'
+      : 'VanillaNight · До рассвета\nПродержался ' + f.nights + ' ' + plural(f.nights, NIGHT_WORD) + ' из ' + E.TOTAL_NIGHTS + '.';
     const link = location.href.split(/[?#]/)[0];
     return head + '\n' + fmtScore(f.score) + ' очков · ' + f.kills + ' ' + plural(f.kills, ENEMY_WORD) + ' · сердец: ' + f.hearts + '\n' +
       'Ночь дня ' + f.dateLabel + ' · лес «' + f.mapName + '»\n' + link;
@@ -790,7 +1011,9 @@
 
   function rebuildForecast() {
     const f = E.getForecast(run.night);
-    els.forecastTitle.textContent = 'Ночь ' + run.night + (f.isBoss ? ' · Кровавая луна' : '');
+    const mod = E.getNightModifier(run.night);
+    els.forecastTitle.textContent = 'Ночь ' + run.night + (mod.name !== 'Тихая ночь' ? ' · ' + mod.name : '');
+    els.forecastMod.textContent = 'Особенность ночи: ' + mod.name + ' — ' + mod.desc;
     els.forecastList.textContent = '';
     ENEMY_ORDER.forEach(function (type) {
       const count = f.counts[type] || 0;
@@ -823,9 +1046,15 @@
   function getHint() {
     if (!run) return { text: '', warn: false };
     if (run.phase === 'night') {
-      const boss = run.enemies.some(function (e) { return e.type === 'boss' && !e.dead && !e.escaped; });
+      const big = run.enemies.find(function (e) { return (e.type === 'boss' || e.type === 'lanzri') && !e.dead && !e.escaped; });
+      if (big && big.type === 'lanzri') {
+        return {
+          text: big.enraged ? 'Lanzri переписал историю и ускорился! Добей его, пока он не дошёл до костра.' : 'Lanzri на тропе! На 75, 50 и 25% здоровья он зовёт подкрепление, на 35% — переписывает историю.',
+          warn: false,
+        };
+      }
       return {
-        text: boss ? 'Бишкек на тропе! Следи за его полосой здоровья.' : 'Ночь идёт. Башни атакуют сами — следи за сердцами костра.',
+        text: big ? (big.enraged ? 'Бишкек в ярости! Призови нимб и добей его до костра.' : 'Бишкек на тропе! Следи за его полосой здоровья.') : 'Ночь идёт. Башни атакуют сами — следи за сердцами костра.',
         warn: false,
       };
     }
@@ -960,7 +1189,7 @@
     els.speedBtn.setAttribute('aria-label', 'Скорость игры: ' + gameSpeed + '×');
 
     // Летопись
-    setText(els.statNights, run.nightsCleared + ' / 7');
+    setText(els.statNights, run.nightsCleared + ' / ' + E.TOTAL_NIGHTS);
     setText(els.statKills, String(run.kills));
     setText(els.statBuilds, String(run.buildings.length));
 
@@ -984,9 +1213,10 @@
     els.hint.classList.toggle('is-warn', !!h.warn);
 
     // Босс
-    const boss = run.enemies.find(function (e) { return e.type === 'boss' && !e.dead && !e.escaped; });
+    const boss = run.enemies.find(function (e) { return (e.type === 'boss' || e.type === 'lanzri') && !e.dead && !e.escaped; });
     if (boss) {
       els.bossBar.hidden = false;
+      setText(els.bossName, boss.type === 'lanzri' ? 'Lanzri' : 'Бишкек');
       const pct = clamp(boss.hp / boss.maxHp * 100, 0, 100);
       els.bossFill.style.width = pct.toFixed(1) + '%';
       setText(els.bossHp, Math.ceil(pct) + '%');
@@ -1091,9 +1321,10 @@
     els.demolishBtn.addEventListener('click', function () { chooseTool('demolish'); });
     els.nimbusBtn.addEventListener('click', activateNimbus);
     els.startNightBtn.addEventListener('click', startNightFromButton);
-    els.recordsBtn.addEventListener('click', function () {
-      renderLeaderboard();
-      showModal('records', '#recordsClose');
+    els.recordsBtn.addEventListener('click', openLeaderboard);
+    els.leaderboardRefresh.addEventListener('click', function () {
+      playSound('click');
+      refreshLeaderboard();
     });
     $('shop').addEventListener('click', function (ev) {
       const card = ev.target.closest ? ev.target.closest('.shop-card') : null;
@@ -1250,6 +1481,7 @@
   syncSoundUI();
   syncUI(true);
   showMenu();
+  flushOutbox().catch(function () {});
   requestAnimationFrame(frame);
 
   // Небольшой отладочный доступ: пригодится для проверки и тюнинга.

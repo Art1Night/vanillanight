@@ -636,6 +636,22 @@
       const st = E.statsFor(run, 'wall');
       drawWall(g, px, py, b.hp === undefined || b.hp === null ? st.hp : b.hp, st.hp, t);
     }
+    if (b.stun > 0) {
+      g.save();
+      ellipse(g, px, py - 6, 25, 29, 'rgba(192,132,252,.16)');
+      g.strokeStyle = 'rgba(232,121,249,.85)';
+      g.lineWidth = 2;
+      g.setLineDash([5, 5]);
+      g.beginPath();
+      g.arc(px, py, 29, 0, TAU);
+      g.stroke();
+      g.setLineDash([]);
+      for (let k = 0; k < 3; k++) {
+        const a = t * 3 + k * TAU / 3;
+        ellipse(g, px + Math.cos(a) * 18, py - 4 + Math.sin(a) * 14, 2.2, 2.2, '#f0abfc');
+      }
+      g.restore();
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -728,6 +744,41 @@
     g.restore();
   }
 
+  function drawWitch(g, px, py, t, e) {
+    const bob = Math.sin(t * 4.6 + e.id) * 1.4;
+    g.save();
+    g.translate(px, py + bob);
+    ellipse(g, 0, 20, 16, 5.5, 'rgba(0,0,0,.38)');
+    poly(g, [[-15, 18], [-7, -5], [7, -5], [15, 18]], '#5b21b6');
+    poly(g, [[-8, -5], [8, -5], [5, 11], [-5, 11]], '#7c3aed');
+    fillRR(g, -17, 15, 34, 5, 2, 'rgba(14,8,30,.55)');
+    g.strokeStyle = '#a3c76c';
+    g.lineWidth = 3;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(8, 0);
+    g.lineTo(16, 4);
+    g.stroke();
+    fillRR(g, 14, 4, 6, 8, 2, '#e879f9');
+    fillRR(g, 15, -1, 4, 5, 1, 'rgba(240,171,252,.7)');
+    ellipse(g, 0, -12, 9, 8, '#a3c76c');
+    ellipse(g, -3.6, -13, 1.5, 2.1, '#14210c');
+    ellipse(g, 3.6, -13, 1.5, 2.1, '#14210c');
+    ellipse(g, 0, -9, 2.2, 2.8, '#7da84f');
+    g.strokeStyle = 'rgba(20,33,12,.7)';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(-3, -6.5);
+    g.lineTo(3, -6.5);
+    g.stroke();
+    ellipse(g, 0, -21, 18, 4.5, '#2e1065');
+    poly(g, [[-11, -22], [10, -22], [4, -45], [15, -40]], '#3b0764');
+    fillRR(g, -11, -26, 21, 3.2, 1.5, '#fbbf24');
+    ellipse(g, 9, -34, 1.6, 1.6, 'rgba(240,171,252,.8)');
+    ellipse(g, -10, -30, 1.2, 1.2, 'rgba(240,171,252,.5)');
+    g.restore();
+  }
+
   function drawGhost(g, px, py, t, e) {
     const bob = Math.sin(t * 3.2 + e.id * 1.8) * 2.6;
     g.save();
@@ -768,6 +819,72 @@
     g.moveTo(-9, 20);
     g.quadraticCurveTo(-10, 26, -14, 25);
     g.stroke();
+    g.restore();
+  }
+
+  function drawLanzri(g, px, py, t, e) {
+    const bob = Math.sin(t * 2.8 + e.id) * 2;
+    g.save();
+    g.translate(px, py + 8 + bob);
+    ellipse(g, 0, 22, 30, 11, 'rgba(0,0,0,.5)');
+    const aura = g.createRadialGradient(0, -8, 4, 0, -8, 62);
+    aura.addColorStop(0, 'rgba(96,165,250,.24)');
+    aura.addColorStop(1, 'rgba(96,165,250,0)');
+    g.fillStyle = aura;
+    g.beginPath();
+    g.arc(0, -8, 62, 0, TAU);
+    g.fill();
+    fillRR(g, -20, 12, 15, 20, 4, '#122f3a');
+    fillRR(g, 5, 12, 15, 20, 4, '#102a34');
+    poly(g, [[-26, 10], [-19, -18], [19, -18], [26, 10], [30, 28], [-30, 28]], '#1d4e5f');
+    poly(g, [[-11, -18], [11, -18], [17, 27], [-17, 27]], '#2a6c7d');
+    for (let i = 0; i < 3; i++) ellipse(g, 0, -8 + i * 10, 2, 2, '#fbbf24');
+    fillRR(g, -35, -12, 15, 34, 6, '#1d4e5f');
+    fillRR(g, 20, -12, 15, 34, 6, '#1d4e5f');
+    ellipse(g, -28, 20, 5, 4, '#d9b99a');
+    ellipse(g, 28, 20, 5, 4, '#d9b99a');
+    // раскрытая книга
+    g.save();
+    g.translate(0, 3);
+    poly(g, [[-17, 2], [0, -3], [0, 14], [-15, 17]], '#f4ecd0');
+    poly(g, [[17, 2], [0, -3], [0, 14], [15, 17]], '#e7ddbd');
+    line(g, 0, -3, 0, 14, 'rgba(70,55,34,.6)', 2);
+    g.strokeStyle = 'rgba(90,70,40,.5)';
+    g.lineWidth = 1.2;
+    for (let k = 0; k < 3; k++) {
+      g.beginPath();
+      g.moveTo(-13, 4 + k * 4);
+      g.lineTo(-3, 2 + k * 4);
+      g.moveTo(13, 4 + k * 4);
+      g.lineTo(3, 2 + k * 4);
+      g.stroke();
+    }
+    ellipse(g, 0, 6, 2.2, 2.2, 'rgba(96,165,250,.8)');
+    g.restore();
+    // голова и очки
+    ellipse(g, 0, -35, 14, 14, '#d9b99a');
+    g.strokeStyle = '#93c5fd';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(-5.5, -36, 4.5, 0, TAU);
+    g.stroke();
+    g.beginPath();
+    g.arc(5.5, -36, 4.5, 0, TAU);
+    g.stroke();
+    line(g, -1, -36, 1, -36, '#93c5fd', 1.6);
+    ellipse(g, -5.5, -36, 1.4, 2, '#0f172a');
+    ellipse(g, 5.5, -36, 1.4, 2, '#0f172a');
+    line(g, -4, -28, 4, -28, 'rgba(60,35,20,.6)', 1.5);
+    // фуражка
+    fillRR(g, -15, -55, 30, 11, 4, '#123846');
+    ellipse(g, 0, -55, 19, 5, '#0d2b36');
+    fillRR(g, -13, -46, 26, 4, 2, '#0a2029');
+    fillRR(g, -5, -53, 10, 4, 1.2, '#fbbf24');
+    for (let i = 0; i < 3; i++) {
+      const a = t * 1.4 + i * 2.1;
+      ellipse(g, Math.cos(a) * 26, -13 + Math.sin(a * 1.3) * 10, 3.4, 2.4, 'rgba(244,236,208,.55)');
+    }
+    if (e.enraged) ellipse(g, 0, -20, 36, 42, 'rgba(96,165,250,.10)');
     g.restore();
   }
 
@@ -829,8 +946,9 @@
   function drawEnemy(g, e, run, t) {
     const px = e.x * T;
     const py = e.y * T;
-    if (e.type === 'boss') {
-      drawBoss(g, px, py, t, e);
+    if (e.type === 'boss' || e.type === 'lanzri') {
+      if (e.type === 'boss') drawBoss(g, px, py, t, e);
+      else drawLanzri(g, px, py, t, e);
       if (e.hitT > 0) {
         g.save();
         g.globalCompositeOperation = 'lighter';
@@ -843,13 +961,14 @@
     else if (e.type === 'skeleton') drawSkeleton(g, px, py, t, e);
     else if (e.type === 'creeper') drawCreeper(g, px, py, t, e);
     else if (e.type === 'ghost') drawGhost(g, px, py, t, e);
+    else if (e.type === 'witch') drawWitch(g, px, py, t, e);
     if (e.hitT > 0) {
       g.save();
       g.globalCompositeOperation = 'lighter';
       ellipse(g, px, py - 8, 16, 20, 'rgba(255,255,255,' + Math.min(0.6, e.hitT * 5).toFixed(3) + ')');
       g.restore();
     }
-    if (e.hp < e.maxHp) drawBar(g, px, py - (e.type === 'ghost' ? 48 : e.type === 'creeper' ? 44 : 42), 30, e.hp / e.maxHp);
+    if (e.hp < e.maxHp) drawBar(g, px, py - (e.type === 'ghost' ? 48 : e.type === 'witch' ? 54 : e.type === 'creeper' ? 44 : 42), 30, e.hp / e.maxHp);
     if (e.slowT > 0) {
       ellipse(g, px + 16, py - 20, 2.4, 2.4, 'rgba(165,243,252,.8)');
     }

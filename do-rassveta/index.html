@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>До рассвета — мини-игра VanillaNight</title>
-<meta name="description" content="«До рассвета» — браузерная мини-игра VanillaNight: расставляй факелы, волков, маяки и ловушки и продержись семь ночей до рассвета. Без установки, играется с телефона и компьютера.">
+<meta name="description" content="«До рассвета» — браузерная мини-игра VanillaNight: расставляй факелы, волков, маяки и ловушки и продержись восемь ночей до рассвета. Без установки, играется с телефона и компьютера.">
 <meta name="theme-color" content="#05070f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VanillaNight">
 <meta property="og:title" content="До рассвета — мини-игра VanillaNight">
-<meta property="og:description" content="Семь ночей. Один костёр. Расставь факелы, волков и ловушки — и встреть рассвет.">
+<meta property="og:description" content="Восемь ночей. Один костёр. Бишкек, Lanzri и нимб — расставь факелы, волков и ловушки и встреть рассвет.">
 <link rel="icon" type="image/png" href="../img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -95,7 +95,7 @@
       <div class="intro__copy">
         <span class="eyebrow">Мини-игра · VanillaNight</span>
         <h1 id="pageTitle">До <em>рассвета</em></h1>
-        <p class="lead">Семь ночей. Один костёр. Расставляй факелы, волков и ловушки — и не дай тьме добраться до дома.</p>
+        <p class="lead">Восемь ночей. Один костёр. Расставляй факелы, волков и ловушки — и не дай тьме добраться до дома.</p>
       </div>
       <aside class="day-card" aria-label="Ночь дня">
         <span class="day-card__moon" aria-hidden="true">☾</span>
@@ -110,7 +110,7 @@
     <section class="game-grid" aria-label="Игра «До рассвета»">
       <div class="stage-card">
         <div class="hud" aria-label="Состояние игры">
-          <div class="hud__item hud__night"><span>Ночь</span><b id="hudNight">1</b><i>/ 7</i></div>
+          <div class="hud__item hud__night"><span>Ночь</span><b id="hudNight">1</b><i>/ 8</i></div>
           <div class="hud__item hud__hearts" id="hudHearts" aria-label="Сердца костра"></div>
           <div class="hud__item hud__embers" title="Искры — валюта для построек">
             <span class="hud__spark" aria-hidden="true">✦</span><b id="hudEmbers">90</b><span id="hudEmbersWord">искр</span>
@@ -128,7 +128,7 @@
         <div class="board-wrap" id="boardWrap">
           <canvas id="board" width="1200" height="720" tabindex="0" aria-label="Игровое поле: тропы идут через ночной лес к костру. Ставь постройки на клетки, чтобы защитить костёр.">Ваш браузер не поддерживает canvas — попробуйте открыть игру в современном браузере.</canvas>
           <div class="boss-bar" id="bossBar" hidden>
-            <div class="boss-bar__head"><span>Бишкек</span><b id="bossHp">0%</b></div>
+            <div class="boss-bar__head"><span id="bossName">Бишкек</span><b id="bossHp">0%</b></div>
             <div class="boss-bar__track"><i id="bossFill"></i></div>
           </div>
           <div class="board-announce" id="boardAnnounce" aria-live="polite"></div>
@@ -162,6 +162,7 @@
             <span class="side-kicker">Впереди</span>
             <h2 id="forecastTitle">Ночь 1</h2>
           </header>
+          <p class="forecast-mod" id="forecastMod"></p>
           <ul class="forecast-list" id="forecastList"></ul>
           <p class="side-tip" id="forecastTip"></p>
         </section>
@@ -181,7 +182,7 @@
             <h2 id="recordTitle">Твои ночи</h2>
           </header>
           <dl class="run-stats">
-            <div><dt>Пережито ночей</dt><dd id="statNights">0 / 7</dd></div>
+            <div><dt>Пережито ночей</dt><dd id="statNights">0 / 8</dd></div>
             <div><dt>Убито врагов</dt><dd id="statKills">0</dd></div>
             <div><dt>Построек</dt><dd id="statBuilds">0</dd></div>
           </dl>
@@ -205,7 +206,7 @@
       <article class="quick__item">
         <span class="quick__num">03</span>
         <h3>Выбирай награду</h3>
-        <p>После каждой ночи — одна из трёх карт улучшений. Собери оборону до кровавой луны и седьмой ночи, где ждёт Бишкек.</p>
+        <p>После каждой ночи — одна из трёх карт улучшений. Собери оборону до кровавой луны, Бишкека и экзамена Lanzri на восьмой ночи.</p>
       </article>
     </section>
   </main>
@@ -230,7 +231,7 @@
     </div>
     <span class="eyebrow">VanillaNight · мини-игра</span>
     <h2 id="menuTitle">До рассвета</h2>
-    <p class="modal-lead">Семь ночей. Один костёр. Расставляй факелы, волков и ловушки — и не дай тьме добраться до дома.</p>
+    <p class="modal-lead">Восемь ночей. Один костёр. Расставляй факелы, волков и ловушки — и не дай тьме добраться до дома.</p>
     <ol class="menu-steps">
       <li><b>Стройся днём.</b> Башни — на траву, стены и шипы — на тропу.</li>
       <li><b>Отбивайся ночью.</b> Всё атакует само. Жми «Нимб» (Q), когда врагов слишком много.</li>
@@ -260,7 +261,7 @@
     <ol class="help-steps">
       <li><b>Готовься днём.</b> До начала ночи есть 25 секунд. Выбери постройку и кликни по клетке: башни ставятся на траву, стены и шипы — на тропу.</li>
       <li><b>Держи оборону ночью.</b> Башни стреляют сами. Враги идут по тропам к костру, а призраки проходят сквозь стены. Кнопка «Нимб» (Q) замедляет и обжигает всех врагов вокруг — не трать её впустую.</li>
-      <li><b>Выбирай улучшение.</b> После каждой ночи бери одну из трёх карт. Продержись семь ночей — седьмая станет кровавой луной.</li>
+      <li><b>Выбирай улучшение.</b> После каждой ночи бери одну из трёх карт. Продержись восемь ночей: на седьмой придёт Бишкек, а на восьмой — Lanzri с проклятиями, мобилизацией и переписанной историей.</li>
     </ol>
     <div class="help-grid">
       <div>
@@ -319,9 +320,9 @@
     <button class="modal-x" id="recordsClose" type="button" aria-label="Закрыть таблицу лидеров">
       <svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg>
     </button>
-    <span class="eyebrow">Топ-10 · это устройство</span>
+    <span class="eyebrow">Топ-10 · все игроки</span>
     <h2 id="recordsTitle">Таблица лидеров</h2>
-    <p class="modal-lead">Лучшие забеги в этом браузере. Пока таблица локальная — результаты не отправляются на сервер.</p>
+    <p class="modal-lead">Общая таблица по всем игрокам. Результат попадает сюда после каждого завершённого забега.</p>
     <div class="lb-wrap">
       <table class="lb-table">
         <thead>
@@ -331,7 +332,8 @@
       </table>
     </div>
     <p class="records-empty" id="recordsEmpty" hidden></p>
-    <p class="modal-fine">Счёт растёт за убитых врагов, пережитые ночи, сохранённые сердца и встреченный рассвет. Таблица заполняется после каждого завершённого забега.</p>
+    <button class="link-btn lb-refresh" id="leaderboardRefresh" type="button">Обновить таблицу <span aria-hidden="true">↻</span></button>
+    <p class="modal-fine">Счёт растёт за убитых врагов, пережитые ночи, сохранённые сердца и встреченный рассвет. Если сеть недоступна, показываются результаты этого устройства.</p>
   </section>
 </div>
 
@@ -341,8 +343,8 @@
   <div class="noscript">Для игры «До рассвета» нужен включённый JavaScript.</div>
 </noscript>
 
-<script src="engine.js?v=2"></script>
-<script src="render.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="engine.js?v=4"></script>
+<script src="render.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
